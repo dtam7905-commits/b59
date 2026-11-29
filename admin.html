@@ -1,243 +1,257 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>B59 - Quản trị</title>
+<title>B59 CLUB - ADMIN</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:16px;background:#1c0503;color:#fff;font-family:Arial}
-main{max-width:950px;margin:auto}
-h1,h2{color:#ffd66b}
-.card{background:#390b07;border:1px solid #9b672e;border-radius:12px;padding:16px;margin:14px 0}
-input,button{padding:12px;border-radius:8px;border:1px solid #a97835}
-input{background:#200806;color:white;width:100%;margin:7px 0}
-button{cursor:pointer;font-weight:bold;background:#b77b27;color:#210d04}
-button.reject{background:#75150e;color:white;margin-left:6px}
-button:disabled{opacity:.4;cursor:not-allowed}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.row button{flex:1}
-.item{border-top:1px solid #70402b;padding:14px 0;line-height:1.7}
-.muted{color:#c8aa91;font-size:13px}
-.tag{color:#ffdb72;font-weight:bold}
+body{margin:0;background:#090d16;color:#fff;font-family:Arial,sans-serif;padding:18px}
+.wrap{max-width:1100px;margin:auto}
+h1{color:#ffd36a;text-align:center}
+.card{background:#151c2b;border:1px solid #343d50;border-radius:13px;padding:16px;margin:14px 0}
+input{width:100%;padding:13px;margin:7px 0;background:#080e19;color:white;border:1px solid #46516a;border-radius:8px}
+button{padding:10px 14px;border:0;border-radius:7px;background:#d9a832;color:#17100a;font-weight:bold;cursor:pointer;margin:3px}
+button.red{background:#b93636;color:white}
+button.gray{background:#46516a;color:white}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:11px;border-bottom:1px solid #343d50;text-align:left;font-size:13px}
+th{color:#ffd36a}
+.tablebox{overflow-x:auto}
 .hidden{display:none}
+.status{color:#ffd36a}
 </style>
 </head>
 <body>
-<main>
-<h1>♠ B59 CLUB - ADMIN</h1>
-<p class="muted">Khu vực quản lý yêu cầu điểm ảo thử nghiệm.</p>
+<div class="wrap">
+<h1>👑 B59 CLUB ADMIN</h1>
 
-<section class="card" id="login">
-<h2>Đăng nhập quản trị demo</h2>
-<input id="password" type="password" placeholder="Mã quản trị">
-<button onclick="login()">ĐĂNG NHẬP</button>
-<p class="muted">Mã thử nghiệm: B59DEMO</p>
-</section>
+<div class="card" id="loginBox">
+<h3>Đăng nhập quản trị</h3>
+<input id="email" type="email" placeholder="Email Admin">
+<input id="password" type="password" placeholder="Mật khẩu">
+<button id="loginBtn">ĐĂNG NHẬP</button>
+<p id="loginMsg" class="status"></p>
+</div>
 
-<section id="panel" class="hidden">
+<div id="adminPanel" class="hidden">
 <div class="card">
-<h2>Tổng quan</h2>
-<div id="stats"></div>
-<button onclick="logout()">ĐĂNG XUẤT ADMIN</button>
-<button onclick="render()">LÀM MỚI</button>
+<h3>Xin chào quản trị viên</h3>
+<p id="adminEmail"></p>
+<button class="red" id="logoutBtn">Đăng xuất</button>
 </div>
 
 <div class="card">
-<h2>Yêu cầu nạp điểm</h2>
-<div id="deposits"></div>
+<h3>👥 Danh sách người chơi</h3>
+<div class="tablebox">
+<table>
+<thead><tr><th>Email</th><th>Số dư</th><th>UID</th></tr></thead>
+<tbody id="usersTable"></tbody>
+</table>
+</div>
 </div>
 
 <div class="card">
-<h2>Yêu cầu rút điểm</h2>
-<div id="withdrawals"></div>
+<h3>💰 Yêu cầu nạp / rút</h3>
+<div class="tablebox">
+<table>
+<thead>
+<tr><th>Email</th><th>Loại</th><th>Số điểm</th><th>Trạng thái</th><th>Thao tác</th></tr>
+</thead>
+<tbody id="requestsTable"></tbody>
+</table>
+</div>
+</div>
+<p id="message" class="status"></p>
+</div>
 </div>
 
-<div class="card">
-<h2>Tài khoản người chơi</h2>
-<div id="players"></div>
-</div>
-</section>
-</main>
+<script type="module">
+import {
+  auth, db, signInWithEmailAndPassword, signOut,
+  onAuthStateChanged, doc, getDoc, collection,
+  onSnapshot, runTransaction
+} from "./firebase.js";
 
-<script>
-const CODE="B59DEMO";
-const USERS="b59_accounts_v2";
-const REQUESTS="b59_wallet_requests";
-const PAYOUT="b59_demo_payout_accounts";
+const $ = id => document.getElementById(id);
 
-function read(key,fallback){
- try{return JSON.parse(localStorage.getItem(key))||fallback}
- catch(e){return fallback}
+let stopUsers = null;
+let stopRequests = null;
+
+function message(text){
+  $("message").textContent = text;
 }
-function money(n){return Number(n||0).toLocaleString("vi-VN")+" điểm"}
 
-function login(){
- if(document.getElementById("password").value!==CODE){
-  alert("Mã quản trị không đúng.");
-  return;
- }
- sessionStorage.setItem("b59_admin_demo","yes");
- document.getElementById("login").classList.add("hidden");
- document.getElementById("panel").classList.remove("hidden");
- render();
+function stopListeners(){
+  if(stopUsers) stopUsers();
+  if(stopRequests) stopRequests();
+  stopUsers = null;
+  stopRequests = null;
 }
-function logout(){
- sessionStorage.removeItem("b59_admin_demo");
- location.reload();
-}
-function ensureLogin(){
- if(sessionStorage.getItem("b59_admin_demo")==="yes"){
-  document.getElementById("login").classList.add("hidden");
-  document.getElementById("panel").classList.remove("hidden");
-  render();
- }
-}
-function saveRequests(list){
- localStorage.setItem(REQUESTS,JSON.stringify(list));
-}
-function render(){
- const users=read(USERS,{});
- const requests=read(REQUESTS,[]);
- const deposits=requests.filter(x=>
-  x.type==="Nạp điểm demo"||x.type==="deposit"
- );
- const withdrawals=requests.filter(x=>
-  x.type==="Rút điểm demo"||x.type==="withdraw"
- );
- const pending=requests.filter(x=>x.status==="Chờ duyệt"||x.status==="Chờ xử lý").length;
 
- document.getElementById("stats").innerHTML=
-  "<p>Người chơi: <b>"+Object.keys(users).length+"</b></p>"+
-  "<p>Yêu cầu đang chờ: <b>"+pending+"</b></p>"+
-  "<p>Tổng yêu cầu: <b>"+requests.length+"</b></p>";
-
- renderList("deposits",deposits,requests);
- renderList("withdrawals",withdrawals,requests);
- renderPlayers(users);
-}
-function renderList(id,list,all){
- const box=document.getElementById(id);
- box.innerHTML="";
- if(!list.length){
-  box.textContent="Chưa có yêu cầu.";
-  return;
- }
- list.forEach(item=>{
-  const index=all.findIndex(x=>x.id===item.id);
-  const div=document.createElement("div");
-  div.className="item";
-
-  const title=document.createElement("div");
-  title.innerHTML="<span class='tag'>"+escapeHTML(item.type||"Yêu cầu")+
-   "</span> · "+money(item.amount);
-  div.appendChild(title);
-
-  const detail=document.createElement("div");
-  detail.className="muted";
-  detail.textContent="Người chơi: "+(item.user||"Không rõ")+
-   " | Trạng thái: "+(item.status||"Chờ xử lý");
-  div.appendChild(detail);
-
-  if(item.bank){
-   const bank=document.createElement("div");
-   bank.className="muted";
-   bank.textContent="Ngân hàng: "+item.bank;
-   div.appendChild(bank);
+$("loginBtn").onclick = async () => {
+  $("loginMsg").textContent = "Đang đăng nhập...";
+  try {
+    await signInWithEmailAndPassword(
+      auth,
+      $("email").value.trim(),
+      $("password").value
+    );
+  } catch(error) {
+    $("loginMsg").textContent = "Lỗi đăng nhập: " + error.message;
   }
-  if(item.account){
-   const account=document.createElement("div");
-   account.className="muted";
-   account.textContent="Tài khoản nhận demo: "+
-    (item.account.bank||"")+" - "+(item.account.name||"")+" - "+
-    (item.account.number||"");
-   div.appendChild(account);
+};
+
+$("logoutBtn").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, async user => {
+  stopListeners();
+  $("loginBox").classList.remove("hidden");
+  $("adminPanel").classList.add("hidden");
+
+  if(!user) return;
+
+  try {
+    const adminDoc = await getDoc(doc(db,"admins",user.uid));
+
+    if(!adminDoc.exists()){
+      $("loginMsg").textContent = "Tài khoản này không có quyền Admin.";
+      await signOut(auth);
+      return;
+    }
+
+    $("loginBox").classList.add("hidden");
+    $("adminPanel").classList.remove("hidden");
+    $("adminEmail").textContent = user.email || user.uid;
+
+    loadUsers();
+    loadRequests();
+
+  } catch(error) {
+    $("loginMsg").textContent = "Không kiểm tra được quyền Admin: " + error.message;
   }
-  if(item.note){
-   const note=document.createElement("div");
-   note.className="muted";
-   note.textContent="Ghi chú: "+item.note;
-   div.appendChild(note);
+});
+
+function loadUsers(){
+  stopUsers = onSnapshot(collection(db,"users"), snapshot => {
+    $("usersTable").innerHTML = "";
+
+    snapshot.forEach(item => {
+      const data = item.data();
+      const tr = document.createElement("tr");
+
+      [data.email || "(không có email)",
+       Number(data.balance || 0).toLocaleString("vi-VN"),
+       item.id].forEach(value => {
+        const td = document.createElement("td");
+        td.textContent = value;
+        tr.appendChild(td);
+      });
+
+      $("usersTable").appendChild(tr);
+    });
+  }, error => message("Lỗi tải người chơi: " + error.message));
+}
+
+function loadRequests(){
+  stopRequests = onSnapshot(collection(db,"walletRequests"), snapshot => {
+    $("requestsTable").innerHTML = "";
+
+    snapshot.forEach(item => {
+      const data = item.data();
+      const tr = document.createElement("tr");
+
+      const values = [
+        data.email || data.uid || "",
+        data.type === "deposit" ? "Nạp điểm" : "Rút điểm",
+        Number(data.amount || 0).toLocaleString("vi-VN"),
+        data.status || ""
+      ];
+
+      values.forEach(value => {
+        const td = document.createElement("td");
+        td.textContent = value;
+        tr.appendChild(td);
+      });
+
+      const action = document.createElement("td");
+
+      if(data.status === "pending"){
+        const approve = document.createElement("button");
+        approve.textContent = "Duyệt";
+        approve.onclick = () => processRequest(item.id, true);
+
+        const reject = document.createElement("button");
+        reject.textContent = "Từ chối";
+        reject.className = "red";
+        reject.onclick = () => processRequest(item.id, false);
+
+        action.append(approve,reject);
+      } else {
+        action.textContent = "Đã xử lý";
+      }
+
+      tr.appendChild(action);
+      $("requestsTable").appendChild(tr);
+    });
+  }, error => message("Lỗi tải yêu cầu: " + error.message));
+}
+
+async function processRequest(requestId, approve){
+  if(!confirm(approve ? "Xác nhận duyệt yêu cầu?" : "Xác nhận từ chối yêu cầu?")) return;
+
+  try {
+    await runTransaction(db, async transaction => {
+      const requestRef = doc(db,"walletRequests",requestId);
+      const requestSnap = await transaction.get(requestRef);
+
+      if(!requestSnap.exists()) throw new Error("Yêu cầu không tồn tại.");
+
+      const request = requestSnap.data();
+
+      if(request.status !== "pending") {
+        throw new Error("Yêu cầu đã được xử lý.");
+      }
+
+      const userRef = doc(db,"users",request.uid);
+      const userSnap = await transaction.get(userRef);
+
+      if(!userSnap.exists()) throw new Error("Không tìm thấy người chơi.");
+
+      const amount = Number(request.amount);
+
+      if(!Number.isSafeInteger(amount) || amount <= 0) {
+        throw new Error("Số điểm không hợp lệ.");
+      }
+
+      const balance = Number(userSnap.data().balance || 0);
+      let newBalance = balance;
+
+      if(approve){
+        if(request.type === "deposit"){
+          newBalance = balance + amount;
+        } else if(request.type === "withdraw"){
+          if(balance < amount) throw new Error("Người chơi không đủ số dư.");
+          newBalance = balance - amount;
+        } else {
+          throw new Error("Loại yêu cầu không hợp lệ.");
+        }
+
+        transaction.update(userRef,{balance:newBalance});
+      }
+
+      transaction.update(requestRef,{
+        status: approve ? "approved" : "rejected",
+        processedAt: new Date().toISOString()
+      });
+    });
+
+    message(approve ? "Đã duyệt yêu cầu." : "Đã từ chối yêu cầu.");
+  } catch(error) {
+    message("Không xử lý được: " + error.message);
   }
-  const date=document.createElement("div");
-  date.className="muted";
-  date.textContent="Thời gian: "+(item.createdAt||"");
-  div.appendChild(date);
-
-  if(item.status==="Chờ duyệt"||item.status==="Chờ xử lý"){
-   const actions=document.createElement("div");
-   actions.style.marginTop="10px";
-
-   const approve=document.createElement("button");
-   approve.textContent="DUYỆT";
-   approve.onclick=()=>approveRequest(index);
-
-   const reject=document.createElement("button");
-   reject.textContent="TỪ CHỐI";
-   reject.className="reject";
-   reject.onclick=()=>rejectRequest(index);
-
-   actions.append(approve,reject);
-   div.appendChild(actions);
-  }
-  box.appendChild(div);
- });
 }
-function approveRequest(index){
- const list=read(REQUESTS,[]);
- const item=list[index];
- if(!item||!(item.status==="Chờ duyệt"||item.status==="Chờ xử lý"))return;
-
- if(item.type==="Nạp điểm demo"||item.type==="deposit"){
-  const users=read(USERS,{});
-  if(!users[item.user]){
-   alert("Không tìm thấy tài khoản người chơi.");
-   return;
-  }
-  users[item.user].balance=Number(users[item.user].balance||0)+Number(item.amount||0);
-  localStorage.setItem(USERS,JSON.stringify(users));
- }else if(item.type==="Rút điểm demo"||item.type==="withdraw"){
-  // Điểm rút đã được trừ khi tạo yêu cầu.
- }
- item.status="Đã duyệt demo";
- saveRequests(list);
- render();
-}
-function rejectRequest(index){
- const list=read(REQUESTS,[]);
- const item=list[index];
- if(!item||!(item.status==="Chờ duyệt"||item.status==="Chờ xử lý"))return;
-
- if(item.type==="Rút điểm demo"||item.type==="withdraw"){
-  const users=read(USERS,{});
-  if(users[item.user]){
-   users[item.user].balance=Number(users[item.user].balance||0)+Number(item.amount||0);
-   localStorage.setItem(USERS,JSON.stringify(users));
-  }
- }
- item.status="Đã từ chối";
- saveRequests(list);
- render();
-}
-function renderPlayers(users){
- const box=document.getElementById("players");
- box.innerHTML="";
- Object.keys(users).forEach(name=>{
-  const div=document.createElement("div");
-  div.className="item";
-  div.textContent=name+" · "+money(users[name].balance);
-  box.appendChild(div);
- });
- if(!Object.keys(users).length)box.textContent="Chưa có người chơi.";
-}
-function escapeHTML(value){
- return String(value).replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
-}
-window.addEventListener("storage",render);
-ensureLogin();
 </script>
 </body>
 </html>
