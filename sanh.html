@@ -3,87 +3,251 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#650600">
 <title>B59 CLUB | Sảnh trò chơi</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#250400;color:#fff;font-family:Arial,sans-serif;padding-bottom:76px}
-.wrap{max-width:1180px;margin:auto;background:#3a0500;min-height:100vh}
-.top{min-height:58px;background:#650700;display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid #a66b19;gap:10px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{width:100%;overflow-x:hidden}
+body{
+ width:100%;min-height:100vh;overflow-x:hidden;
+ background:#250400;color:#fff;
+ font-family:Arial,sans-serif;
+ padding-bottom:85px
+}
+button,a{-webkit-tap-highlight-color:transparent}
+button{font-family:inherit}
+.wrap{
+ width:100%;max-width:1180px;min-height:100vh;
+ margin:0 auto;background:#3a0500;
+ overflow:hidden
+}
+.top{
+ min-height:65px;background:#650700;
+ display:flex;align-items:center;justify-content:space-between;
+ flex-wrap:wrap;padding:12px 18px;gap:10px;
+ border-bottom:1px solid #a66b19
+}
 .logo{font-size:24px;font-weight:900;color:#ffd75c}
-.top button,.btn{border:1px solid #d9a638;border-radius:22px;background:linear-gradient(#a20d04,#650600);color:#ffe49a;padding:10px 15px;font-weight:bold;cursor:pointer}
-.ticker{background:#8e1005;padding:10px 14px;font-size:12px;white-space:nowrap;overflow:hidden}
-.banner{margin:12px;background:linear-gradient(100deg,#5a1607,#b56b16 48%,#4d0700);min-height:180px;border:1px solid #bd8a31;display:flex;align-items:center;justify-content:space-between;padding:25px 5%;overflow:hidden}
-.banner small{color:#ffe18b;letter-spacing:2px}
-.banner h1{font-size:clamp(24px,4vw,42px);margin:10px 0;color:#ffdc61;text-shadow:0 3px 5px #5b0900}
-.banner p{max-width:540px;color:#ffe9c4}
-.banner .crown{font-size:100px;color:#ffd86a;text-shadow:0 0 25px #ffb21e}
-.account{display:grid;grid-template-columns:1.2fr repeat(2,1fr);background:linear-gradient(90deg,#e21b0b,#8a0900);padding:14px;gap:10px;align-items:center}
-.balance{font-size:24px;font-weight:900;color:#ffdf55;margin-top:5px}
-.action{background:#a50b00;border:1px solid #e5a42e;border-radius:9px;padding:14px 5px;text-align:center;cursor:pointer;color:#ffe9a6;font-weight:bold;text-decoration:none;display:block}
-.action b{display:block;font-size:23px;margin-bottom:5px}
-.jackpot{display:grid;grid-template-columns:1fr 2.2fr 1fr;gap:14px;padding:18px 14px;background:#500600}
+#userArea{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.top button,.btn{
+ border:1px solid #d9a638;border-radius:22px;
+ background:linear-gradient(#a20d04,#650600);
+ color:#ffe49a;padding:10px 15px;font-weight:bold;cursor:pointer
+}
+.ticker{
+ background:#8e1005;padding:12px 14px;font-size:13px;
+ white-space:nowrap;overflow:hidden
+}
+
+/* BANNER */
+.banner-image{
+ width:calc(100% - 24px);
+ max-width:1150px;
+ margin:14px auto;
+ overflow:hidden;
+ border:1px solid #bd8a31;
+ border-radius:12px;
+ background:#350400;
+ line-height:0
+}
+.banner-image img{
+ display:block;width:100%;height:auto;
+ max-width:100%;object-fit:contain
+}
+
+/* ACCOUNT */
+.account{
+ display:grid;
+ grid-template-columns:1.2fr 1fr 1fr;
+ background:linear-gradient(100deg,#e21b0b,#8a0900);
+ padding:16px;gap:12px;align-items:stretch
+}
+.account>div:first-child{
+ display:flex;flex-direction:column;
+ justify-content:center;min-width:0
+}
+.balance{
+ font-size:clamp(22px,3vw,30px);
+ font-weight:900;color:#ffdf55;margin-top:8px;
+ overflow-wrap:anywhere
+}
+.action{
+ background:#a50b00;border:1px solid #e5a42e;
+ border-radius:12px;padding:15px 8px;
+ text-align:center;cursor:pointer;color:#ffe9a6;
+ font-weight:bold;text-decoration:none;
+ display:flex;flex-direction:column;
+ align-items:center;justify-content:center;
+ min-width:0;min-height:85px
+}
+.action b{display:block;font-size:25px;margin-bottom:6px}
+
+/* JACKPOT */
+.jackpot{
+ display:grid;grid-template-columns:1fr 2.2fr 1fr;
+ gap:14px;padding:20px 14px;background:#500600
+}
 .side{font-size:12px;color:#ffd96c}
 .side h3{text-align:center;font-size:14px}
-.side p{border-bottom:1px dashed #9a4a25;padding:8px 0}
-.jack h2{text-align:center;color:#ffdc53;margin:0 0 10px}
-.counter{border:3px solid #e7ad38;border-radius:25px;background:linear-gradient(#ff4b20,#970500 55%,#4e0500);font-size:clamp(25px,4vw,42px);font-weight:900;text-align:center;padding:12px;color:#fff17b;text-shadow:0 2px 4px #500}
-.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
-.mini div{border:1px solid #b47b22;border-radius:10px;background:linear-gradient(135deg,#a4420b,#4b0900);padding:12px 3px;text-align:center;font-size:12px}
-.section{padding:18px 14px}
-.section h2{color:#ffdc54;font-size:19px}
-.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.game{min-height:175px;text-decoration:none;color:#fff;border:1px solid #bd8125;border-radius:13px;background:radial-gradient(circle at 70% 20%,#a33717,#5a0800 65%);padding:16px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 5px 14px #160200}
+.side p{border-bottom:1px dashed #9a4a25;padding:9px 0}
+.jack{min-width:0}
+.jack h2{text-align:center;color:#ffdc53;margin:0 0 12px}
+.counter{
+ border:3px solid #e7ad38;border-radius:25px;
+ background:linear-gradient(#ff4b20,#970500 55%,#4e0500);
+ font-size:clamp(24px,4vw,42px);font-weight:900;
+ text-align:center;padding:14px 8px;color:#fff17b;
+ text-shadow:0 2px 4px #500;overflow-wrap:anywhere
+}
+.mini{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:8px;margin-top:12px
+}
+.mini div{
+ border:1px solid #b47b22;border-radius:10px;
+ background:linear-gradient(135deg,#a4420b,#4b0900);
+ padding:12px 3px;text-align:center;font-size:12px
+}
+
+/* GAMES */
+.section{padding:20px 14px}
+.section h2{color:#ffdc54;font-size:19px;margin-bottom:15px}
+.games{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:14px
+}
+.game{
+ min-height:190px;text-decoration:none;color:#fff;
+ border:1px solid #bd8125;border-radius:13px;
+ background:radial-gradient(circle at 70% 20%,#a33717,#5a0800 65%);
+ padding:17px;display:flex;flex-direction:column;
+ justify-content:space-between;min-width:0;
+ box-shadow:0 5px 14px #160200
+}
 .game .ico{font-size:42px}
 .game h3{margin:8px 0;color:#ffdc65}
 .game p{font-size:12px;color:#e8c6a3}
-.go{align-self:flex-start;background:#c31308;padding:8px 14px;border-radius:5px;color:#fff;font-weight:bold;font-size:12px}
-.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,1180px);display:grid;grid-template-columns:repeat(5,1fr);background:#a30d05;border-top:1px solid #d59b31;padding:7px 3px}
-.bottom button{border:0;background:none;color:#ffe7b4;padding:6px 2px;font-size:11px}
-.bottom b{display:block;font-size:21px;margin-bottom:3px}
-.modal{display:none;position:fixed;inset:0;background:#000c;z-index:10;align-items:center;justify-content:center;padding:16px}
+.go{
+ align-self:flex-start;background:#c31308;
+ padding:9px 14px;border-radius:5px;
+ color:#fff;font-weight:bold;font-size:12px
+}
+.game.disabled{opacity:.85}
+
+/* FOOTER */
+.hint{
+ font-size:12px;color:#f4c99b;line-height:1.6
+}
+.note{padding:0 15px 18px}
+.bottom{
+ position:fixed;z-index:5;bottom:0;left:50%;
+ transform:translateX(-50%);
+ width:100%;max-width:1180px;
+ display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+ background:#a30d05;border-top:1px solid #d59b31;
+ padding:7px 3px calc(7px + env(safe-area-inset-bottom))
+}
+.bottom button{
+ border:0;background:none;color:#ffe7b4;
+ padding:7px 2px;font-size:11px;min-width:0
+}
+.bottom b{display:block;font-size:21px;margin-bottom:4px}
+
+/* MODAL */
+.modal{
+ display:none;position:fixed;inset:0;background:#000c;
+ z-index:20;align-items:center;justify-content:center;padding:16px
+}
 .modal.show{display:flex}
-.box{width:min(100%,420px);max-height:90vh;overflow:auto;background:#4b0803;border:1px solid #d4a13c;border-radius:15px;padding:20px;box-shadow:0 15px 50px #000}
+.box{
+ width:min(100%,420px);max-height:90vh;overflow:auto;
+ background:#4b0803;border:1px solid #d4a13c;
+ border-radius:15px;padding:20px;box-shadow:0 15px 50px #000
+}
 .box h2{color:#ffdc67;margin:0 0 14px}
-.box input{width:100%;padding:13px;margin:7px 0;border-radius:8px;border:1px solid #a86c32;background:#260500;color:white;font-size:16px}
+.box input{
+ width:100%;padding:13px;margin:7px 0;
+ border-radius:8px;border:1px solid #a86c32;
+ background:#260500;color:white;font-size:16px
+}
 .captcha{display:flex;gap:8px;align-items:center;margin:8px 0}
-.captcha strong{flex:1;text-align:center;background:repeating-linear-gradient(135deg,#f7d88b,#f7d88b 5px,#fff0c4 5px,#fff0c4 10px);color:#641006;font-size:23px;letter-spacing:6px;padding:10px;border-radius:7px;text-decoration:line-through}
-.hint{font-size:12px;color:#f4c99b;line-height:1.5}
-.close{float:right;background:none;border:0;color:#fff;font-size:25px;cursor:pointer}
+.captcha strong{
+ flex:1;text-align:center;
+ background:repeating-linear-gradient(135deg,#f7d88b,#f7d88b 5px,#fff0c4 5px,#fff0c4 10px);
+ color:#641006;font-size:23px;letter-spacing:6px;
+ padding:10px;border-radius:7px;text-decoration:line-through
+}
+.close{
+ float:right;background:none;border:0;color:#fff;
+ font-size:25px;cursor:pointer
+}
 .tabs{display:flex;gap:8px;margin-bottom:12px}
-.tabs button{flex:1;padding:10px;border:1px solid #b87b2a;border-radius:8px;background:#6a1006;color:#ffe6a3}
+.tabs button{
+ flex:1;padding:10px;border:1px solid #b87b2a;
+ border-radius:8px;background:#6a1006;color:#ffe6a3
+}
 .tabs button.active{background:#c51b0a}
 .status{font-size:12px;color:#ffd67a;min-height:18px;margin:6px 0}
-@media(min-width:900px){.game{min-height:210px}.wrap{box-shadow:0 0 35px #0008}}
-@media(max-width:560px){
-.banner{min-height:145px;padding:18px}
-.banner .crown{font-size:60px}
-.account{grid-template-columns:1fr 1fr}
-.jackpot{grid-template-columns:1fr}
-.side{display:none}
-.mini{grid-template-columns:repeat(2,1fr)}
-.game{min-height:150px;padding:12px}
-}
- .banner-image {
-    width: 100%;
-    max-width: 1200px;
-    margin: 15px auto;
-    border-radius: 15px;
-    overflow: hidden;
+
+/* TABLET */
+@media(max-width:850px){
+ .jackpot{grid-template-columns:1fr}
+ .side{display:none}
 }
 
-.banner-image img {
-    display: block;
-    width: 100%;
-    height: auto;
-    min-height: 100px;
-    object-fit: cover;
+/* MOBILE */
+@media(max-width:560px){
+ body{padding-bottom:82px}
+ .top{padding:12px;min-height:60px}
+ .logo{font-size:20px}
+ #userArea{gap:6px}
+ .top button{font-size:11px;padding:9px 10px}
+ .ticker{font-size:12px}
+ .banner-image{
+  width:calc(100% - 20px);
+  margin:10px auto;border-radius:8px
+ }
+ .account{
+  grid-template-columns:1fr 1fr;
+  padding:13px;gap:9px
+ }
+ .account>div:first-child{
+  grid-column:1/-1;padding:5px 2px
+ }
+ .balance{font-size:27px}
+ .action{min-height:85px;padding:12px 5px;font-size:13px}
+ .jackpot{padding:18px 12px}
+ .counter{font-size:27px;padding:13px 5px}
+ .mini{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .section{padding:17px 11px}
+ .section h2{font-size:17px}
+ .games{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .game{min-height:155px;padding:12px}
+ .game .ico{font-size:34px}
+ .game h3{font-size:15px}
+ .game p{font-size:11px;line-height:1.4}
+ .go{font-size:10px;padding:8px 9px}
+ .bottom button{font-size:10px}
+ .bottom b{font-size:20px}
+}
+
+/* VERY SMALL PHONE */
+@media(max-width:360px){
+ .logo{font-size:18px}
+ .top button{padding:8px;font-size:10px}
+ .games{grid-template-columns:1fr}
+ .game{min-height:145px}
+ .bottom button{font-size:9px}
 }
 </style>
 </head>
+
 <body>
 <main class="wrap">
+
 <header class="top">
  <div class="logo">♠ B59 CLUB</div>
  <div id="userArea">
@@ -92,14 +256,18 @@ body{margin:0;background:#250400;color:#fff;font-family:Arial,sans-serif;padding
  </div>
 </header>
 
-<div class="ticker">🔊 TIN TỨC: Chào mừng bạn đến với sảnh trò chơi B59 CLUB ✦ Chúc bạn có những phút giây giải trí vui vẻ ✦</div>
+<div class="ticker">
+ 🔊 TIN TỨC: Chào mừng bạn đến với sảnh trò chơi B59 CLUB ✦ Chúc bạn có những phút giây giải trí vui vẻ ✦
+</div>
 
 <section class="banner-image">
-    <img src="./banner.png" alt="Banner B59 CLUB">
+ <img src="./banner.png" alt="Banner B59 CLUB"
+      onerror="this.style.display='none';this.parentElement.style.display='none'">
 </section>
 
 <section class="account">
- <div>Xin chào, <b id="hello">khách</b>
+ <div>
+  Xin chào, <b id="hello">khách</b>
   <div class="balance" id="balance">0đ</div>
  </div>
  <a class="action" href="naprut.html"><b>💰</b>VÍ ĐIỂM</a>
@@ -113,6 +281,7 @@ body{margin:0;background:#250400;color:#fff;font-family:Arial,sans-serif;padding
   <p>🏆 Thành viên may mắn</p>
   <p>💎 Bảng thành tích</p>
  </aside>
+
  <div class="jack">
   <h2>JACKPOT</h2>
   <div class="counter" id="jackpot">36,034,581</div>
@@ -123,6 +292,7 @@ body{margin:0;background:#250400;color:#fff;font-family:Arial,sans-serif;padding
    <div>🎡<br>Vòng Quay</div>
   </div>
  </div>
+
  <aside class="side">
   <h3>TOP THÁNG</h3>
   <p>🥇 tha***7</p>
@@ -133,30 +303,51 @@ body{margin:0;background:#250400;color:#fff;font-family:Arial,sans-serif;padding
 
 <section class="section">
  <h2>🎮 TRÒ CHƠI NỔI BẬT</h2>
+
  <div class="games">
   <a class="game" href="taixiu.html" onclick="return enterGame(event,'taixiu.html')">
-   <div><div class="ico">🎲</div><h3>TÀI XỈU</h3><p>Ba xúc xắc · Phiên chơi nhanh</p></div>
+   <div>
+    <div class="ico">🎲</div>
+    <h3>TÀI XỈU</h3>
+    <p>Ba xúc xắc · Phiên chơi nhanh</p>
+   </div>
    <span class="go">VÀO TRÒ CHƠI →</span>
   </a>
+
   <a class="game" href="xocdia.html" onclick="return enterGame(event,'xocdia.html')">
-   <div><div class="ico">🥣</div><h3>XÓC ĐĨA</h3><p>Đĩa và quân vị · Trải nghiệm</p></div>
+   <div>
+    <div class="ico">🥣</div>
+    <h3>XÓC ĐĨA</h3>
+    <p>Đĩa và quân vị · Trải nghiệm</p>
+   </div>
    <span class="go">VÀO TRÒ CHƠI →</span>
   </a>
-  <a class="game" href="baucua.html">
-<div><div class="ico">🦀</div><h3>BẦU CUA</h3><p>6 linh vật · 3 xúc xắc</p></div>
-<span class="go">VÀO TRÒ CHƠI →</span>
-</a>
-  </div>
-  <div class="game">
-   <div><div class="ico">🀄</div><h3>MAHJONG</h3><p>Trò chơi đang phát triển</p></div>
+
+  <a class="game" href="baucua.html" onclick="return enterGame(event,'baucua.html')">
+   <div>
+    <div class="ico">🦀</div>
+    <h3>BẦU CUA</h3>
+    <p>6 linh vật · 3 xúc xắc</p>
+   </div>
+   <span class="go">VÀO TRÒ CHƠI →</span>
+  </a>
+
+  <div class="game disabled">
+   <div>
+    <div class="ico">🀄</div>
+    <h3>MAHJONG</h3>
+    <p>Trò chơi đang phát triển</p>
+   </div>
    <span class="go">SẮP RA MẮT</span>
   </div>
  </div>
 </section>
 
-<p class="hint" style="padding:0 15px 15px">
-Tài khoản và số dư hiện lưu trên trình duyệt này. Ví điểm là bản mô phỏng, chưa kết nối ngân hàng hoặc xử lý tiền thật.
+<p class="hint note">
+ Tài khoản và số dư hiện lưu trên trình duyệt này.
+ Ví điểm là bản mô phỏng, chưa kết nối ngân hàng hoặc xử lý tiền thật.
 </p>
+
 </main>
 
 <nav class="bottom">
@@ -179,6 +370,7 @@ const USERS='b59_accounts_v2';
 const CURRENT='b59_current_user';
 const BAL='b59_balance';
 const REQ='b59_wallet_requests';
+
 let captcha='';
 let authMode='login';
 const $=id=>document.getElementById(id);
@@ -187,26 +379,37 @@ function users(){
  try{return JSON.parse(localStorage.getItem(USERS)||'{}')}
  catch{return {}}
 }
-function current(){return localStorage.getItem(CURRENT)||''}
-function balance(){return Math.max(0,Number(localStorage.getItem(BAL)||0))}
-function fmt(n){return Math.floor(n).toLocaleString('vi-VN')+'đ'}
+function current(){
+ return localStorage.getItem(CURRENT)||''
+}
+function balance(){
+ return Math.max(0,Number(localStorage.getItem(BAL)||0))
+}
+function fmt(n){
+ return Math.floor(n).toLocaleString('vi-VN')+'đ'
+}
+function esc(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ }[c]))
+}
 
 function refresh(){
  let u=current();
  $('hello').textContent=u||'khách';
  $('balance').textContent=fmt(balance());
+
  $('userArea').innerHTML=u
- ?`<span style="color:#ffe39b;margin-right:8px">${esc(u)}</span><button onclick="logout()">ĐĂNG XUẤT</button>`
- :`<button onclick="openAuth('login')">ĐĂNG NHẬP</button> <button onclick="openAuth('register')">ĐĂNG KÝ</button>`;
+ ? `<span style="color:#ffe39b">${esc(u)}</span>
+    <button onclick="logout()">ĐĂNG XUẤT</button>`
+ : `<button onclick="openAuth('login')">ĐĂNG NHẬP</button>
+    <button onclick="openAuth('register')">ĐĂNG KÝ</button>`;
 }
-function esc(s){
- return String(s).replace(/[&<>"']/g,c=>({
- '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
- }[c]));
-}
+
 function openAuth(mode){
  authMode=mode;
  captcha=Math.random().toString(36).slice(2,7).toUpperCase();
+
  $('modalBody').innerHTML=`
  <h2>${mode==='login'?'ĐĂNG NHẬP':'ĐĂNG KÝ TÀI KHOẢN'}</h2>
  <div class="tabs">
@@ -222,54 +425,89 @@ function openAuth(mode){
  </div>
  <input id="captchaInput" autocomplete="off" placeholder="Nhập mã xác thực phía trên">
  <div class="status" id="authStatus"></div>
- <button class="btn" style="width:100%" onclick="submitAuth()">${mode==='login'?'ĐĂNG NHẬP':'TẠO TÀI KHOẢN'}</button>
- <p class="hint">Tài khoản được lưu trên trình duyệt hiện tại. Đây là bản thử nghiệm.</p>`;
+ <button class="btn" style="width:100%" onclick="submitAuth()">
+ ${mode==='login'?'ĐĂNG NHẬP':'TẠO TÀI KHOẢN'}
+ </button>
+ <p class="hint" style="margin-top:12px">
+ Tài khoản được lưu trên trình duyệt hiện tại. Đây là bản thử nghiệm.
+ </p>`;
+
  $('modal').classList.add('show');
 }
+
 function refreshCaptcha(){
  captcha=Math.random().toString(36).slice(2,7).toUpperCase();
  $('captchaText').textContent=captcha;
  $('captchaInput').value='';
 }
+
 function submitAuth(){
  let u=$('authUser').value.trim();
  let p=$('authPass').value;
  let cap=$('captchaInput').value.trim().toUpperCase();
  let db=users();
  let st=$('authStatus');
- if(!u||!p){st.textContent='Vui lòng nhập tên đăng nhập và mật khẩu.';return}
- if(cap!==captcha){st.textContent='Mã xác thực chưa đúng.';refreshCaptcha();return}
+
+ if(!u||!p){
+  st.textContent='Vui lòng nhập tên đăng nhập và mật khẩu.';
+  return;
+ }
+ if(cap!==captcha){
+  st.textContent='Mã xác thực chưa đúng.';
+  refreshCaptcha();
+  return;
+ }
+
  if(authMode==='register'){
-  if(u.length<4||p.length<6){st.textContent='Tên đăng nhập cần ít nhất 4 ký tự, mật khẩu ít nhất 6 ký tự.';return}
-  if(db[u]){st.textContent='Tên đăng nhập đã tồn tại.';return}
-  if(p!==$('authPass2').value){st.textContent='Mật khẩu nhập lại không khớp.';return}
+  if(u.length<4||p.length<6){
+   st.textContent='Tên đăng nhập cần ít nhất 4 ký tự, mật khẩu ít nhất 6 ký tự.';
+   return;
+  }
+  if(db[u]){
+   st.textContent='Tên đăng nhập đã tồn tại.';
+   return;
+  }
+  if(p!==$('authPass2').value){
+   st.textContent='Mật khẩu nhập lại không khớp.';
+   return;
+  }
+
   db[u]={password:p,createdAt:Date.now(),balance:0};
   localStorage.setItem(USERS,JSON.stringify(db));
   localStorage.setItem(CURRENT,u);
   localStorage.setItem(BAL,'0');
+
  }else{
-  if(!db[u]||db[u].password!==p){st.textContent='Tên đăng nhập hoặc mật khẩu không đúng.';return}
+  if(!db[u]||db[u].password!==p){
+   st.textContent='Tên đăng nhập hoặc mật khẩu không đúng.';
+   return;
+  }
   localStorage.setItem(CURRENT,u);
   localStorage.setItem(BAL,String(db[u].balance||0));
  }
+
  closeModal();
  refresh();
 }
+
 function logout(){
  saveUserBalance();
  localStorage.removeItem(CURRENT);
  localStorage.setItem(BAL,'0');
  refresh();
 }
+
 function saveUserBalance(){
  let u=current();
  if(!u)return;
+
  let db=users();
  if(db[u]){
   db[u].balance=balance();
   localStorage.setItem(USERS,JSON.stringify(db));
  }
 }
+
 function enterGame(e,url){
  if(!current()){
   e.preventDefault();
@@ -279,38 +517,60 @@ function enterGame(e,url){
  saveUserBalance();
  return true;
 }
+
 function showAccount(){
- if(!current()){openAuth('login');return}
- let list;
+ if(!current()){
+  openAuth('login');
+  return;
+ }
+
+ let list=[];
  try{list=JSON.parse(localStorage.getItem(REQ)||'[]')}
  catch{list=[]}
+
  let own=list.filter(x=>x.user===current()).slice(0,8);
+
  $('modalBody').innerHTML=`
  <h2>TÀI KHOẢN</h2>
  <p>Thành viên: <b>${esc(current())}</b></p>
- <p>Số dư: <b>${fmt(balance())}</b></p>
+ <p style="margin:10px 0">Số dư: <b>${fmt(balance())}</b></p>
  <p><a href="naprut.html" style="color:#ffd66c">Mở ví điểm →</a></p>
- <h3>Lịch sử yêu cầu nạp/rút</h3>
+ <h3 style="margin-top:18px">Lịch sử yêu cầu nạp/rút</h3>
  ${own.length?own.map(x=>`
- <p class="hint">${esc(x.type||'Giao dịch')} · ${fmt(x.amount)} · ${esc(x.status||'Chờ xử lý')}<br>
- ${x.createdAt?new Date(x.createdAt).toLocaleString('vi-VN'):''}</p>`).join('')
- :'<p class="hint">Chưa có yêu cầu nào.</p>'}`;
+ <p class="hint" style="margin-top:10px">
+ ${esc(x.type||'Giao dịch')} · ${fmt(x.amount)} · ${esc(x.status||'Chờ xử lý')}
+ <br>${x.createdAt?new Date(x.createdAt).toLocaleString('vi-VN'):''}
+ </p>`).join('')
+ :'<p class="hint" style="margin-top:10px">Chưa có yêu cầu nào.</p>'}`;
+
  $('modal').classList.add('show');
 }
+
 function showInfo(t,m){
  $('modalBody').innerHTML=`<h2>${esc(t)}</h2><p class="hint">${esc(m)}</p>`;
  $('modal').classList.add('show');
 }
-function closeModal(){$('modal').classList.remove('show')}
+
+function closeModal(){
+ $('modal').classList.remove('show');
+}
+
+$('modal').addEventListener('click',e=>{
+ if(e.target===$('modal'))closeModal();
+});
+
 window.addEventListener('storage',refresh);
 window.addEventListener('pagehide',saveUserBalance);
 
 if(current()){
  let db=users();
- if(db[current()])localStorage.setItem(BAL,String(db[current()].balance||0));
+ if(db[current()]){
+  localStorage.setItem(BAL,String(db[current()].balance||0));
+ }
 }else{
  localStorage.setItem(BAL,'0');
 }
+
 refresh();
 
 let jackpot=36034581;
