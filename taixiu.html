@@ -1,629 +1,304 @@
+
 <!doctype html>
 <html lang="vi">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#07131b">
-<title>NEON TÀI XỈU</title>
-
+<meta name="theme-color" content="#270400">
+<title>B59 CLUB - Tài Xỉu</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;padding:12px;
- background:#07131b;color:#f4fbff;
- font-family:Arial,sans-serif
-}
-.app{max-width:720px;margin:auto}
-header,.row{
- display:flex;justify-content:space-between;
- align-items:center;gap:10px
-}
-header{
- padding:12px 2px 17px;
- border-bottom:1px solid #294957;
- color:#39e5dc;font-weight:bold;font-size:18px
-}
-.demo,.muted,small{color:#8ba7b4}
-.demo{font-size:10px}
-.panel{
- background:linear-gradient(145deg,#112b38,#0a1c27);
- border:1px solid #294957;border-radius:14px;
- padding:15px;margin-top:13px
-}
-.balance{
- font-size:23px;font-weight:bold;
- color:#39e5dc;margin-top:5px
-}
-.jackpot{
- text-align:center;
- background:linear-gradient(100deg,#3b2b13,#172b32,#3b2b13);
- border-color:#8e7135
-}
-.jackpot strong{
- display:block;color:#ffd36b;
- font-size:25px;margin-top:5px
-}
-.timer{font-size:29px;font-weight:bold;color:#ffd36b}
-.timer.lock{color:#ef526d}
-.bar{
- height:6px;background:#233b47;
- border-radius:8px;overflow:hidden;margin-top:9px
-}
-.fill{
- height:100%;
- background:linear-gradient(90deg,#28d6c2,#ffd36b);
- width:100%
-}
-.dice{
- display:flex;justify-content:center;
- gap:12px;margin:20px 0 12px
-}
-.die{
- width:62px;height:62px;
- background:linear-gradient(145deg,#fff,#c8dce2);
- color:#102633;border-radius:12px;
- display:grid;place-items:center;
- font-size:42px;box-shadow:0 7px 16px #0008
-}
-.result{
- text-align:center;font-weight:bold;
- font-size:19px;min-height:24px
-}
-.totals,.stats{
- display:grid;grid-template-columns:repeat(3,1fr);
- gap:7px;text-align:center;margin-top:13px
-}
-.totals{
- border-top:1px solid #294957;padding-top:12px
-}
-.totals b,.stat b{
- display:block;margin-top:5px;font-size:14px
-}
-.totals small,.stat small{font-size:9px}
-.choicegrid{
- display:grid;grid-template-columns:1fr 1fr;gap:9px
-}
-.choice{
- padding:15px 5px;border-radius:11px;
- color:white;font-size:19px;font-weight:bold;
- cursor:pointer
-}
-.choice small{
- display:block;font-size:10px;
- margin-top:5px;color:#d2e2e8
-}
-.tai{background:#60263a;border:1px solid #ef526d}
-.xiu{background:#10445a;border:1px solid #22b7d8}
-.active{outline:3px solid #39e5dc}
-.chips{
- display:grid;grid-template-columns:repeat(3,1fr);
- gap:8px;margin:12px 0
-}
-.chips button,.action{
- padding:11px 5px;border-radius:8px;
- border:1px solid #345867;
- background:#173846;color:white;font-weight:bold
-}
-.chips button.active{
- border-color:#ffd36b;color:#ffd36b
-}
-.betinfo,.stat{
- background:#091b25;border-radius:9px;
- padding:10px;font-size:11px
-}
-.actions{
- display:grid;grid-template-columns:1fr 1fr;
- gap:8px;margin-top:10px
-}
-.place{
- background:linear-gradient(90deg,#087f9b,#19b9a9);
- border:0
-}
-.cancel{background:#442333;border-color:#8d4058}
-.action:disabled{opacity:.4}
-.section{font-size:14px;margin:0 0 12px}
-.history{display:flex;gap:6px;flex-wrap:wrap}
-.bead{
- width:29px;height:29px;border-radius:50%;
- display:grid;place-items:center;
- font-size:10px;font-weight:bold;border:2px solid
-}
-.bead.t{border-color:#ef526d;color:#ff8b9d}
-.bead.x{border-color:#25b9de;color:#68ddf4}
-.note{
- text-align:center;font-size:10px;
- line-height:1.5;color:#829eaa;margin:14px 4px
-}
-@media(max-width:380px){
- .die{width:55px;height:55px;font-size:36px}
+body{margin:0;background:#210400;color:#fff;font-family:Arial,sans-serif;padding-bottom:25px}
+button{font-family:inherit;cursor:pointer}
+.top{height:58px;background:#690800;border-bottom:1px solid #c28b2b;display:flex;align-items:center;justify-content:space-between;padding:0 15px}
+.logo{font-size:23px;font-weight:900;color:#ffdf60}
+.top a{color:#ffe4a0;text-decoration:none;font-size:13px}
+.wrap{max-width:900px;margin:auto;padding:14px}
+.balance{background:linear-gradient(90deg,#a50d05,#590600);border:1px solid #bd812b;border-radius:10px;padding:14px;display:flex;justify-content:space-between;align-items:center}
+.balance strong{font-size:23px;color:#ffe15b}
+.heading{text-align:center;color:#ffdf5c;margin:22px 0 6px;font-size:25px}
+.sub{text-align:center;color:#e8c49c;font-size:13px}
+.table{margin-top:18px;background:radial-gradient(circle at 50% 40%,#16744c,#06432d 70%,#032b20);border:7px solid #8b501b;border-radius:28px;padding:22px 14px;box-shadow:inset 0 0 30px #001b12,0 8px 18px #0008}
+.timer{text-align:center;color:#ffe58a;font-size:14px;margin-bottom:15px}
+.timer b{font-size:27px;display:block;margin-top:4px}
+.dice-area{display:flex;justify-content:center;gap:17px;padding:12px 0 23px;min-height:112px}
+.die{width:75px;height:75px;background:linear-gradient(145deg,#fff,#dedede);border-radius:13px;box-shadow:0 5px 0 #999,0 8px 12px #001b13;display:grid;place-items:center;color:#a90000;font-size:44px;font-weight:900}
+.rolling{animation:shake .12s infinite alternate}
+@keyframes shake{from{transform:rotate(-8deg) translateY(-3px)}to{transform:rotate(8deg) translateY(3px)}}
+.total{text-align:center;color:#ffe68b;font-weight:bold;font-size:18px;min-height:25px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.choice{padding:19px 8px;border-radius:12px;border:2px solid #d5a442;color:white;font-size:23px;font-weight:900;background:linear-gradient(#1682b9,#075078);box-shadow:0 4px 0 #04354f}
+.choice:last-child{background:linear-gradient(#c83216,#790800);box-shadow:0 4px 0 #4c0800}
+.choice.active{outline:3px solid #fff2a4;filter:brightness(1.25)}
+.choice small{display:block;font-size:11px;font-weight:normal;margin-top:5px}
+.betbox{background:#480700;border:1px solid #a86d22;border-radius:12px;padding:15px}
+.betbox h3{margin:0 0 12px;color:#ffdf61}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.quick button{padding:11px 3px;background:#720b04;border:1px solid #c18b31;border-radius:7px;color:#ffe7a3;font-weight:bold}
+input{width:100%;padding:13px;background:#fff;color:#222;border:1px solid #bd8b43;border-radius:8px;font-size:16px;margin:12px 0}
+.primary{width:100%;padding:15px;background:linear-gradient(#f4d16a,#b47716);border:1px solid #ffe18b;border-radius:9px;color:#3e1000;font-size:16px;font-weight:900}
+.status{text-align:center;color:#ffe28a;min-height:24px;margin:12px 0 0;font-size:13px}
+.result{background:#380500;border:1px solid #a36b24;border-radius:10px;margin-top:15px;padding:13px}
+.result h3{color:#ffdf61;margin:0 0 10px}
+.history{font-size:13px;color:#f0d5ac;line-height:1.9}
+.back{display:block;text-align:center;margin:20px;color:#ffdf70;text-decoration:none}
+.notice{font-size:11px;color:#d5b69a;line-height:1.5;text-align:center;margin-top:20px}
+@media(max-width:520px){
+.wrap{padding:10px}
+.table{padding:17px 9px;border-width:5px}
+.die{width:65px;height:65px;font-size:38px}
+.dice-area{gap:12px}
+.choice{font-size:20px;padding:16px 5px}
 }
 </style>
 </head>
-
 <body>
-<div class="app">
-
-<header>
-<span>🎲 NEON TÀI XỈU</span>
-<span class="demo">● DEMO XU ẢO</span>
+<header class="top">
+ <div class="logo">♠ B59 CLUB</div>
+ <a href="sanh.html">← QUAY VỀ SẢNH</a>
 </header>
 
- <header>
- <a href="sanh.html">‹ SẢNH</a>
- <strong>B59CLUB</strong>
- <span style="color:#ffd45a;font-weight:bold"></span>
-</header>
- 
-<div class="panel row">
-<div>
-<small>SỐ DƯ CỦA BẠN</small>
-<div class="balance" id="balance">1.000.000 xu</div>
-</div>
-<div style="text-align:right">
-<small>PHIÊN</small>
-<b id="round">#001</b>
-</div>
-</div>
+<main class="wrap">
+ <section class="balance">
+  <div>SỐ DƯ TÀI KHOẢN</div>
+  <strong id="balance">0đ</strong>
+ </section>
 
-<div class="panel jackpot">
-<small>✦ JACKPOT · HŨ THƯỞNG ẢO ✦</small>
-<strong id="jackpot">369.651.109 xu</strong>
-</div>
+ <h1 class="heading">🎲 TÀI XỈU</h1>
+ <p class="sub">BÀN XÚC XẮC B59 CLUB</p>
 
-<div class="panel">
-<div class="row">
-<b id="phase">ĐANG NHẬN CƯỢC</b>
-<div class="timer" id="timer">30</div>
-</div>
+ <section class="table">
+  <div class="timer">THỜI GIAN PHIÊN
+   <b id="timer">20</b>
+  </div>
 
-<div class="bar">
-<div class="fill" id="fill"></div>
-</div>
+  <div class="dice-area">
+   <div class="die" id="d1">⚀</div>
+   <div class="die" id="d2">⚁</div>
+   <div class="die" id="d3">⚂</div>
+  </div>
+  <div class="total" id="total">CHỜ PHIÊN MỚI</div>
+ </section>
 
-<div class="dice">
-<div class="die" id="d1">⚀</div>
-<div class="die" id="d2">⚀</div>
-<div class="die" id="d3">⚀</div>
-</div>
+ <div class="choices">
+  <button class="choice" id="tai" onclick="choose('tai')">
+   TÀI
+   <small>Tổng điểm từ 11 đến 17</small>
+  </button>
+  <button class="choice" id="xiu" onclick="choose('xiu')">
+   XỈU
+   <small>Tổng điểm từ 4 đến 10</small>
+  </button>
+ </div>
 
-<div class="result" id="result">CHỜ KẾT QUẢ</div>
+ <section class="betbox">
+  <h3>💰 CHỌN ĐIỂM CƯỢC</h3>
+  <div class="quick">
+   <button onclick="setBet(1000)">1.000</button>
+   <button onclick="setBet(5000)">5.000</button>
+   <button onclick="setBet(10000)">10.000</button>
+   <button onclick="setBet(50000)">50.000</button>
+  </div>
+  <input id="bet" type="number" min="1" placeholder="Nhập số điểm muốn cược">
+  <button class="primary" id="place" onclick="placeBet()">XÁC NHẬN ĐẶT CƯỢC</button>
+  <div class="status" id="status">Chọn Tài hoặc Xỉu để bắt đầu.</div>
+ </section>
 
-<div class="totals">
-<div>
-<small>TỔNG ĐIỂM</small>
-<b id="sum">—</b>
-</div>
-<div>
-<small>PHIÊN</small>
-<b id="round2">001</b>
-</div>
-<div>
-<small>TRẠNG THÁI</small>
-<b id="state">MỞ CƯỢC</b>
-</div>
-</div>
-</div>
+ <section class="result">
+  <h3>📜 LỊCH SỬ PHIÊN</h3>
+  <div class="history" id="history">Chưa có phiên nào.</div>
+ </section>
 
-<div class="panel">
-<h3 class="section">CHỌN CỬA CƯỢC</h3>
-
-<div class="choicegrid">
-<button class="choice tai" id="tai">
-▲ TÀI
-<small>11–17 điểm</small>
-</button>
-
-<button class="choice xiu" id="xiu">
-▼ XỈU
-<small>4–10 điểm</small>
-</button>
-</div>
-
-<h3 class="section" style="margin-top:17px">
-MỨC TIỀN CƯỢC
-</h3>
-
-<div class="chips">
-<button data-v="5000">5K</button>
-<button data-v="10000">10K</button>
-<button data-v="50000">50K</button>
-<button data-v="100000">100K</button>
-<button data-v="200000">200K</button>
-<button data-v="500000">500K</button>
-</div>
-
-<div class="betinfo row">
-<span>Cược của bạn: <b id="mybet">0 xu</b></span>
-<span>Cửa: <b id="mychoice">Chưa chọn</b></span>
-</div>
-
-<div class="actions">
-<button class="action place" id="place">ĐẶT CƯỢC</button>
-<button class="action cancel" id="cancel" disabled>HỦY CƯỢC</button>
-</div>
-
-<p class="muted" id="message" style="font-size:11px;text-align:center">
-Chọn cửa và mức cược trước khi hết giờ.
-</p>
-</div>
-
-<div class="panel">
-<h3 class="section">TỔNG QUAN CƯỢC PHIÊN</h3>
-
-<div class="stats">
-<div class="stat">
-<small>TỔNG CƯỢC</small>
-<b id="totalbet">0 xu</b>
-</div>
-
-<div class="stat">
-<small>SỐ NGƯỜI CƯỢC</small>
-<b id="players">0</b>
-</div>
-
-<div class="stat">
-<small>BOT ĐẶT CƯỢC</small>
-<b id="botbet">0 xu</b>
-</div>
-</div>
-
-<div class="stats">
-<div class="stat">
-<small>TÀI</small>
-<b id="taibet">0 xu</b>
-</div>
-
-<div class="stat">
-<small>XỈU</small>
-<b id="xiubet">0 xu</b>
-</div>
-
-<div class="stat">
-<small>SỐ BOT</small>
-<b id="botplayers">0</b>
-</div>
-</div>
-</div>
-
-<div class="panel">
-<h3 class="section">LỊCH SỬ CẦU</h3>
-<div class="history" id="history">
-<span class="muted">Chưa có kết quả</span>
-</div>
-<p class="muted" style="font-size:10px">
-T = Tài · X = Xỉu
-</p>
-</div>
-
-<p class="note">
-BẢN DEMO GIẢ LẬP · Bot, số người chơi,
-tổng cược và jackpot là dữ liệu minh họa.
-Chỉ sử dụng xu ảo, không có giao dịch tiền thật.
-</p>
-
-</div>
+ <a class="back" href="sanh.html">⌂ TRỞ VỀ SẢNH B59</a>
+ <p class="notice">Trò chơi sử dụng điểm ảo để giải trí. Kết quả được tạo ngẫu nhiên trên trình duyệt, không phải trò chơi ăn tiền thật.</p>
+</main>
 
 <script>
+const BALANCE_KEY='b59_balance';
+const USERS_KEY='b59_accounts_v2';
+const CURRENT_KEY='b59_current_user';
+
 const $=id=>document.getElementById(id);
-
-const fmt=n=>
-Math.floor(n).toLocaleString('vi-VN')+' xu';
-
-const faces=['⚀','⚁','⚂','⚃','⚄','⚅'];
-
-let balance=1000000;
-let jackpot=369651109;
-let round=1;
-let seconds=30;
 let selected='';
-let stake=5000;
-let myBet=0;
-let mySide='';
+let betAmount=0;
 let locked=false;
-let phase='bet';
+let seconds=20;
+let round=1;
 let history=[];
 
-let botTotal=0;
-let botTai=0;
-let botXiu=0;
-let botPeople=0;
-let userTai=0;
-let userXiu=0;
+const faces=['','⚀','⚁','⚂','⚃','⚄','⚅'];
 
-function update(){
-
- $('balance').textContent=fmt(balance);
- $('jackpot').textContent=fmt(jackpot);
-
- $('round').textContent=
- '#'+String(round).padStart(3,'0');
-
- $('round2').textContent=
- String(round).padStart(3,'0');
-
- $('timer').textContent=seconds;
-
- $('timer').classList.toggle(
- 'lock',seconds<=5
- );
-
- $('fill').style.width=
- (seconds/30*100)+'%';
-
- $('phase').textContent=
- locked?'ĐÃ KHÓA CƯỢC':'ĐANG NHẬN CƯỢC';
-
- $('state').textContent=
- locked?'KHÓA':'MỞ';
-
- $('mybet').textContent=fmt(myBet);
-
- $('mychoice').textContent=
- mySide||'Chưa chọn';
-
- $('totalbet').textContent=
- fmt(myBet+botTotal);
-
- $('players').textContent=
- botPeople+(myBet?1:0);
-
- $('botbet').textContent=fmt(botTotal);
- $('taibet').textContent=fmt(userTai+botTai);
- $('xiubet').textContent=fmt(userXiu+botXiu);
- $('botplayers').textContent=botPeople;
-
- $('place').disabled=
- locked||phase!=='bet';
-
- $('cancel').disabled=
- locked||!myBet||phase!=='bet';
+function getUser(){
+ return localStorage.getItem(CURRENT_KEY)||'';
 }
 
-function resetRound(){
-
- myBet=0;
- mySide='';
- selected='';
-
- botTotal=0;
- botTai=0;
- botXiu=0;
- botPeople=0;
- userTai=0;
- userXiu=0;
-
- $('tai').classList.remove('active');
- $('xiu').classList.remove('active');
-
- $('message').textContent=
- 'Chọn cửa và mức cược trước khi hết giờ.';
-
- $('result').textContent='CHỜ KẾT QUẢ';
- $('sum').textContent='—';
-
- for(let i=1;i<=3;i++){
- $('d'+i).textContent='⚀';
- }
-
- // BOT GIẢ LẬP
- for(let i=0;i<10;i++){
-
- let a=[5000,10000,50000,100000,200000,500000]
- [Math.floor(Math.random()*6)];
-
- botPeople++;
- botTotal+=a;
-
- if(Math.random()<0.5){
- botTai+=a;
- }else{
- botXiu+=a;
- }
-
- }
+function getBalance(){
+ return Math.max(0,Number(localStorage.getItem(BALANCE_KEY)||0));
 }
 
-function choose(s){
-
- if(locked||phase!=='bet')return;
-
- selected=s;
-
- $('tai').classList.toggle('active',s==='TÀI');
- $('xiu').classList.toggle('active',s==='XỈU');
-
- $('mychoice').textContent=s;
+function money(n){
+ return Math.floor(n).toLocaleString('vi-VN')+'đ';
 }
 
-$('tai').onclick=()=>choose('TÀI');
-$('xiu').onclick=()=>choose('XỈU');
+function syncBalance(){
+ $('balance').textContent=money(getBalance());
+}
 
-document.querySelectorAll('.chips button').forEach(b=>{
+function saveBalance(value){
+ const user=getUser();
+ const amount=Math.max(0,Math.floor(value));
+ localStorage.setItem(BALANCE_KEY,String(amount));
 
- b.onclick=()=>{
+ if(user){
+  try{
+   const db=JSON.parse(localStorage.getItem(USERS_KEY)||'{}');
+   if(db[user]){
+    db[user].balance=amount;
+    localStorage.setItem(USERS_KEY,JSON.stringify(db));
+   }
+  }catch(e){}
+ }
+ syncBalance();
+}
 
+function choose(type){
  if(locked)return;
+ selected=type;
+ $('tai').classList.toggle('active',type==='tai');
+ $('xiu').classList.toggle('active',type==='xiu');
+ $('status').textContent='Đã chọn '+(type==='tai'?'TÀI':'XỈU')+'. Nhập điểm cược.';
+}
 
- stake=+b.dataset.v;
+function setBet(n){
+ $('bet').value=n;
+}
 
- document.querySelectorAll('.chips button')
- .forEach(x=>{
- x.classList.toggle('active',x===b);
- });
-
- };
-
-});
-
-$('place').onclick=()=>{
-
- if(locked)return;
-
+function placeBet(){
+ if(!getUser()){
+ $('status').textContent='Bạn cần đăng nhập tại sảnh trước khi chơi.';
+ return;
+ }
+ if(locked){
+ $('status').textContent='Phiên đang khóa, vui lòng chờ phiên sau.';
+ return;
+ }
  if(!selected){
- $('message').textContent='Hãy chọn Tài hoặc Xỉu.';
+ $('status').textContent='Vui lòng chọn Tài hoặc Xỉu.';
  return;
  }
 
- if(myBet){
- $('message').textContent=
- 'Bạn đã đặt cược. Hãy hủy cược trước khi đổi.';
+ const n=Math.floor(Number($('bet').value));
+ if(!Number.isFinite(n)||n<1){
+ $('status').textContent='Số điểm cược không hợp lệ.';
+ return;
+ }
+ if(n>getBalance()){
+ $('status').textContent='Số dư không đủ.';
  return;
  }
 
- if(balance<stake){
- $('message').textContent='Không đủ xu ảo.';
- return;
- }
-
- balance-=stake;
- myBet=stake;
- mySide=selected;
-
- if(mySide==='TÀI'){
- userTai+=stake;
- }else{
- userXiu+=stake;
- }
-
- $('message').textContent=
- 'Đã đặt '+fmt(stake)+' vào '+mySide+'.';
-
- update();
-};
-
-$('cancel').onclick=()=>{
-
- if(locked||!myBet)return;
-
- balance+=myBet;
-
- if(mySide==='TÀI'){
- userTai-=myBet;
- }else{
- userXiu-=myBet;
- }
-
- myBet=0;
- mySide='';
-
- $('message').textContent=
- 'Đã hủy cược, xu đã hoàn lại.';
-
- update();
-};
-
-function showHistory(){
-
- $('history').innerHTML=
- history.length
- ?history.map(x=>
- '<span class="bead '+
- (x==='TÀI'?'t':'x')+'">'+
- (x==='TÀI'?'T':'X')+
- '</span>'
- ).join('')
- :'<span class="muted">Chưa có kết quả</span>';
+ betAmount=n;
+ locked=true;
+ saveBalance(getBalance()-n);
+ $('status').textContent='Đã đặt '+money(n)+' vào '+selected.toUpperCase()+'. Đang chờ kết quả...';
+ $('place').disabled=true;
+ $('place').style.opacity='.5';
 }
 
-function settle(){
-
- phase='result';
-
- let dice=[
- 1+Math.floor(Math.random()*6),
- 1+Math.floor(Math.random()*6),
- 1+Math.floor(Math.random()*6)
+function rollDice(){
+ const dice=[
+  Math.floor(Math.random()*6)+1,
+  Math.floor(Math.random()*6)+1,
+  Math.floor(Math.random()*6)+1
  ];
+ const sum=dice.reduce((a,b)=>a+b,0);
+ const result=sum>=11?'tai':'xiu';
 
- let sum=dice.reduce((a,b)=>a+b,0);
-
- let out=sum>=11?'TÀI':'XỈU';
-
- dice.forEach((n,i)=>{
- $('d'+(i+1)).textContent=faces[n-1];
+ dice.forEach((v,i)=>{
+  $('d'+(i+1)).textContent=faces[v];
+  $('d'+(i+1)).classList.remove('rolling');
  });
 
- $('sum').textContent=sum;
- $('result').textContent=out;
+ $('total').textContent='KẾT QUẢ: '+sum+' ĐIỂM — '+(result==='tai'?'TÀI':'XỈU');
 
- if(myBet&&mySide===out){
-
- balance+=myBet*2;
-
- $('message').textContent=
- 'Bạn thắng! Nhận '+fmt(myBet*2)+'.';
-
- }else if(myBet){
-
- $('message').textContent=
- 'Phiên này bạn chưa thắng.';
-
+ if(locked){
+  if(result===selected){
+   const payout=betAmount*2;
+   saveBalance(getBalance()+payout);
+   $('status').textContent='🎉 Bạn thắng! Nhận lại '+money(payout)+' (gồm điểm cược).';
+  }else{
+   $('status').textContent='Phiên này không trúng. Điểm cược đã được trừ.';
+  }
  }else{
-
- $('message').textContent=
- 'Phiên đã kết thúc.';
-
+  $('status').textContent='Phiên kết thúc. Bạn chưa đặt cược.';
  }
 
- history.push(out);
-
- if(history.length>30){
- history.shift();
- }
-
- showHistory();
-
- jackpot+=Math.floor(Math.random()*5000)+500;
-
- update();
-
- setTimeout(()=>{
+ history.unshift('Phiên '+round+': '+dice.join(' - ')+' = '+sum+' · '+(result==='tai'?'TÀI':'XỈU'));
+ history=history.slice(0,8);
+ $('history').innerHTML=history.map(x=>'<div>'+x+'</div>').join('');
 
  round++;
- seconds=30;
  locked=false;
- phase='bet';
+ betAmount=0;
+ selected='';
+ $('tai').classList.remove('active');
+ $('xiu').classList.remove('active');
+ $('place').disabled=false;
+ $('place').style.opacity='1';
+ $('bet').value='';
+}
 
- resetRound();
- update();
-
- },2500);
+function newRound(){
+ seconds=20;
+ $('timer').textContent=seconds;
+ $('total').textContent='ĐANG MỞ PHIÊN '+round;
+ $('status').textContent='Chọn Tài hoặc Xỉu trước khi hết giờ.';
 }
 
 function tick(){
-
- if(phase==='result')return;
-
  seconds--;
+ $('timer').textContent=seconds;
 
- if(seconds<=5&&!locked){
-
- locked=true;
-
- $('message').textContent=
- 'Đã khóa cược. Đang chờ mở kết quả.';
-
- update();
+ if(seconds===5){
+  $('status').textContent='Còn 5 giây, chuẩn bị chốt phiên.';
  }
 
  if(seconds<=0){
+  $('timer').textContent='0';
+  $('status').textContent='ĐANG LẮC XÚC XẮC...';
+  ['d1','d2','d3'].forEach(id=>$(id).classList.add('rolling'));
 
- settle();
- return;
+  setTimeout(()=>{
+   rollDice();
+   setTimeout(newRound,2500);
+  },1200);
 
+  clearInterval(clock);
+  setTimeout(()=>{
+   clock=setInterval(tick,1000);
+  },3700);
  }
-
- update();
 }
 
-document.querySelector('[data-v="5000"]')
-.classList.add('active');
+if(!getUser()){
+ $('status').textContent='Vui lòng đăng nhập ở sảnh B59 trước khi chơi.';
+ $('place').disabled=true;
+ $('place').style.opacity='.5';
+}else{
+ $('place').disabled=false;
+}
 
-resetRound();
-update();
+syncBalance();
+newRound();
+let clock=setInterval(tick,1000);
 
-setInterval(tick,1000);
-
+window.addEventListener('storage',()=>{
+ syncBalance();
+ if(!getUser()){
+  $('place').disabled=true;
+  $('status').textContent='Phiên đăng nhập đã kết thúc. Hãy đăng nhập lại tại sảnh.';
+ }
+});
 </script>
 </body>
 </html>
