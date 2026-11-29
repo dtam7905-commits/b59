@@ -4,223 +4,367 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>B59 Club - Nạp Rút Điểm</title>
+<title>B59 CLUB - Ví điểm</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f5f6f7;color:#454545;font-family:Arial,sans-serif}
-:root{--teal:#8ccfca;--dark:#063c49}
-.banner{height:90px;display:flex;align-items:center;justify-content:center;
-background:linear-gradient(110deg,#063b4a,#087b79,#b8e6d9);
-color:white;font-size:clamp(25px,5vw,40px);font-weight:900;letter-spacing:2px}
-.ticker{height:42px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;padding:0 15px;background:white;border-bottom:1px solid #ddd;font-weight:bold}
-.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--dark)}
-.tabs button{padding:17px 8px;border:0;background:transparent;color:white;font-size:17px;font-weight:bold}
-.tabs button.active{background:var(--teal)}
-main{max-width:980px;margin:auto;padding:20px 16px 110px}
-.panel{display:none}.panel.active{display:block}
-.methods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.method{min-height:82px;border:1px solid #ccc;background:white;border-radius:10px;padding:10px;display:flex;align-items:center;gap:9px;text-align:left;font-size:15px;color:#555}
-.method .ico{font-size:27px}
-.method.active{border:2px solid var(--teal);background:#eaf8f6;color:#398e88}
-h2{font-size:21px;line-height:1.4;margin:28px 0 16px}
-h3{font-size:17px;margin:22px 0 12px}
-.account-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.account{background:white;border:1px solid #ccc;border-radius:10px;padding:14px 8px;text-align:center;font-weight:bold;line-height:1.55;min-height:105px;color:#555}
-.account.active{border:2px solid var(--teal);color:#39968f;background:#f1fbfa}
-.info{background:white;border:1px solid #ddd;border-radius:10px;padding:16px;line-height:1.7;margin-top:18px}
-.notice{color:#686868;line-height:1.65;font-size:14px}
-.amounts{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
-.amount{padding:13px 5px;border:1px solid #ccc;border-radius:9px;background:white;font-size:16px;color:#555}
-input{width:100%;padding:15px;border:1px solid #ccc;border-radius:10px;background:white;font-size:16px;margin:8px 0}
-.primary{width:100%;padding:16px;border:0;border-radius:10px;background:var(--teal);color:white;font-size:17px;font-weight:bold;margin-top:14px}
-.summary{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #e1e1e1}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:linear-gradient(#a8e0db,#80c9c3);display:grid;grid-template-columns:repeat(5,1fr);padding:9px 2px max(9px,env(safe-area-inset-bottom));box-shadow:0 -3px 12px #0002}
-.bottom div{text-align:center;color:#4c2030;font-size:11px;border-right:1px solid #ffffff70;padding:3px}
-.bottom b{display:block;font-size:24px;margin-bottom:5px}
-.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#123b39;color:white;padding:12px 18px;border-radius:9px;display:none;max-width:90%;text-align:center}
-@media(max-width:560px){
-.banner{height:82px}
-.methods{gap:8px}
-.method{padding:9px 7px;font-size:14px;min-height:78px;gap:6px}
-.method .ico{font-size:23px}
-.account-grid{gap:8px}
-.account{font-size:13px;padding:10px 6px;min-height:100px}
-main{padding:16px 12px 105px}
-.amounts{gap:7px}
-.amount{font-size:14px;padding:12px 3px}
-}
+body{margin:0;padding:14px;background:#160707;color:#fff;font-family:Arial}
+.wrap{max-width:850px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.logo{font-size:25px;font-weight:900;color:#ffd36b}
+a{color:#ffd36b;text-decoration:none}
+.card{background:linear-gradient(145deg,#391010,#210909);border:1px solid #95602d;border-radius:14px;padding:17px;margin-top:15px}
+h2{color:#ffd36b;margin:0 0 14px}
+.balance{text-align:center;background:#160707;padding:16px;border-radius:10px}
+.balance strong{display:block;color:#ffd36b;font-size:27px;margin-top:7px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:15px}
+.tabs button,.btn{padding:13px;border:1px solid #c18a3d;border-radius:9px;background:#671313;color:white;font-weight:bold}
+.tabs button.active{background:#d5a04c;color:#250d05}
+input,select,textarea{width:100%;padding:13px;margin:7px 0 13px;background:#160909;color:white;border:1px solid #80512b;border-radius:8px;font-size:15px}
+label{color:#e8c99f;font-size:13px}
+.btn{width:100%;background:linear-gradient(#c18a3d,#885018);color:#210d04;font-size:15px}
+.option{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 15px}
+.option button{flex:1;min-width:90px;padding:12px;background:#321010;color:white;border:1px solid #85572d;border-radius:8px}
+.option button.active{background:#d5a04c;color:#200}
+.hidden{display:none}
+.item{padding:12px 0;border-bottom:1px solid #ffffff20;font-size:13px;line-height:1.8}
+.status{color:#ffd36b}
+small,.note{color:#bca89b;font-size:12px;line-height:1.6}
+.admin{border-color:#d4a044}
 </style>
 </head>
 <body>
-
+<div class="wrap">
 <header>
-  <div class="banner">B59 CLUB · VÍ ĐIỂM</div>
-  <div class="ticker">🔊 TIN TỨC: Khu vực ví điểm — thao tác mô phỏng, không kết nối ngân hàng.</div>
-  <div class="tabs">
-    <button id="tabIn" class="active" onclick="switchTab('in')">Chuyển điểm vào</button>
-    <button id="tabOut" onclick="switchTab('out')">Rút điểm</button>
-  </div>
+ <div class="logo">B59 CLUB</div>
+ <a href="sanh.html">← Về sảnh</a>
 </header>
 
-<main>
-<section id="in" class="panel active">
+<div class="card balance">
+ <small>SỐ DƯ ĐIỂM HIỆN TẠI</small>
+ <strong id="balance">0đ</strong>
+ <small id="username">Chưa đăng nhập</small>
+</div>
 
-  <div class="methods">
-    <button class="method active" onclick="chooseMethod(this)"><span class="ico">📱</span>Ví điện tử</button>
-    <button class="method" onclick="chooseMethod(this)"><span class="ico">🏦</span>Ngân hàng</button>
-    <button class="method" onclick="chooseMethod(this)"><span class="ico">▦</span>Quét mã</button>
-    <button class="method" onclick="chooseMethod(this)"><span class="ico">🌐</span>Chuyển khoản</button>
-    <button class="method" onclick="chooseMethod(this)"><span class="ico">💳</span>Thẻ điểm</button>
-    <button class="method" onclick="chooseMethod(this)"><span class="ico">🪙</span>Ví khác</button>
-  </div>
+<div class="tabs">
+ <button id="tabDeposit" class="active" onclick="showTab('deposit')">＋ NẠP ĐIỂM</button>
+ <button id="tabWithdraw" onclick="showTab('withdraw')">－ RÚT ĐIỂM</button>
+</div>
 
-  <h2>Chọn gói điểm muốn thêm vào ví</h2>
+<section class="card" id="deposit">
+<h2>Nạp điểm</h2>
+<label>Chọn phương thức</label>
+<div class="option" id="methods">
+ <button class="active" onclick="chooseMethod('Chuyển khoản ngân hàng',this)">Ngân hàng</button>
+ <button onclick="chooseMethod('Quét QR mô phỏng',this)">Quét QR</button>
+ <button onclick="chooseMethod('Thẻ cào mô phỏng',this)">Thẻ cào</button>
+</div>
 
-  <div class="account-grid">
-    <button class="account active" onclick="choosePackage(this,100)">GÓI 100<br>⭐ 100 điểm ảo</button>
-    <button class="account" onclick="choosePackage(this,500)">GÓI 500<br>⭐ 500 điểm ảo</button>
-    <button class="account" onclick="choosePackage(this,1000)">GÓI 1.000<br>⭐ 1.000 điểm ảo</button>
-    <button class="account" onclick="choosePackage(this,5000)">GÓI 5.000<br>⭐ 5.000 điểm ảo</button>
-    <button class="account" onclick="choosePackage(this,10000)">GÓI 10.000<br>⭐ 10.000 điểm ảo</button>
-    <button class="account" onclick="choosePackage(this,20000)">GÓI 20.000<br>⭐ 20.000 điểm ảo</button>
-  </div>
+<label>Chọn ngân hàng</label>
+<select id="bank">
+ <option>Vietcombank</option>
+ <option>MB Bank</option>
+ <option>Techcombank</option>
+ <option>VietinBank</option>
+ <option>BIDV</option>
+ <option>ACB</option>
+ <option>VPBank</option>
+ <option>TPBank</option>
+</select>
 
-  <div class="info">
-    <b>Thông tin ví điểm</b>
-    <div class="summary"><span>Số dư hiện tại</span><b id="balIn">0 điểm</b></div>
-    <p class="notice">Đây là ví điểm thử nghiệm lưu trên trình duyệt. Không có giao dịch tiền thật, không nhập số tài khoản hoặc mã OTP.</p>
-  </div>
+<label>Số điểm muốn nạp</label>
+<div class="option" id="amounts">
+ <button onclick="setAmount(10000,this)">10.000</button>
+ <button onclick="setAmount(50000,this)">50.000</button>
+ <button onclick="setAmount(100000,this)">100.000</button>
+ <button onclick="setAmount(500000,this)">500.000</button>
+</div>
+<input type="number" id="depositAmount" placeholder="Nhập số điểm">
 
-  <h3>Số điểm muốn thêm</h3>
-  <div class="amounts">
-    <button class="amount" onclick="setAmount(100)">100</button>
-    <button class="amount" onclick="setAmount(500)">500</button>
-    <button class="amount" onclick="setAmount(1000)">1.000</button>
-    <button class="amount" onclick="setAmount(5000)">5.000</button>
-  </div>
-
-  <input id="inAmount" type="number" min="1" placeholder="Nhập số điểm (điểm ảo)">
-  <div class="summary"><span>Điểm sẽ thêm</span><b id="inPreview">0 điểm</b></div>
-  <button class="primary" onclick="addPoints()">Xác nhận thêm điểm ảo</button>
+<div id="methodInfo" class="note">
+Đây là yêu cầu nạp điểm mô phỏng. Không có giao dịch ngân hàng thật.
+</div>
+<button class="btn" onclick="createDeposit()">TẠO YÊU CẦU NẠP ĐIỂM</button>
 </section>
 
-<section id="out" class="panel">
-  <div class="info">
-    <b>Ví điểm của bạn</b>
-    <div class="summary"><span>Số dư hiện tại</span><b id="balOut">0 điểm</b></div>
-    <p class="notice">Thao tác rút chỉ trừ điểm ảo khỏi ví thử nghiệm, không chuyển tiền hoặc liên kết ngân hàng.</p>
-  </div>
+<section class="card hidden" id="withdraw">
+<h2>Tài khoản nhận điểm mô phỏng</h2>
+<label>Ngân hàng</label>
+<select id="withdrawBank">
+ <option>Vietcombank</option><option>MB Bank</option>
+ <option>Techcombank</option><option>BIDV</option>
+ <option>VietinBank</option><option>ACB</option>
+ <option>VPBank</option><option>TPBank</option>
+</select>
+<label>Tên chủ tài khoản</label>
+<input id="accountName" placeholder="Tên chủ tài khoản">
+<label>Số tài khoản</label>
+<input id="accountNumber" placeholder="Nhập số tài khoản">
+<button class="btn" onclick="saveAccount()">LƯU TÀI KHOẢN</button>
 
-  <h2>Số điểm muốn rút khỏi ví</h2>
-  <div class="amounts">
-    <button class="amount" onclick="setOut(50)">50</button>
-    <button class="amount" onclick="setOut(100)">100</button>
-    <button class="amount" onclick="setOut(200)">200</button>
-    <button class="amount" onclick="setOut(500)">500</button>
-  </div>
-
-  <input id="outAmount" type="number" min="1" placeholder="Nhập số điểm muốn rút">
-  <div class="summary"><span>Số dư sau thao tác</span><b id="outPreview">0 điểm</b></div>
-  <button class="primary" onclick="removePoints()">Xác nhận rút điểm ảo</button>
+<h2 style="margin-top:25px">Tạo yêu cầu rút điểm</h2>
+<label>Chọn tài khoản đã lưu</label>
+<select id="savedAccount"></select>
+<label>Số điểm muốn rút</label>
+<input type="number" id="withdrawAmount" placeholder="Nhập số điểm">
+<button class="btn" onclick="createWithdraw()">GỬI YÊU CẦU RÚT ĐIỂM</button>
 </section>
-</main>
 
-<nav class="bottom">
-  <div><b>⌂</b>TRANG CHỦ</div>
-  <div><b>＄</b>HOÀN TRẢ</div>
-  <div><b>♔</b>KHUYẾN MÃI</div>
-  <div><b>☏</b>CSKH</div>
-  <div><b>♙</b>TÀI KHOẢN</div>
-</nav>
+<section class="card">
+<h2>Lịch sử giao dịch</h2>
+<div id="history"><small>Chưa có giao dịch.</small></div>
+</section>
 
-<div class="toast" id="toast"></div>
+<section class="card admin">
+<h2>⚙ QUẢN LÝ ADMIN DEMO</h2>
+<label>Mã quản trị demo</label>
+<input type="password" id="adminPassword" placeholder="Nhập mã quản trị">
+<button class="btn" onclick="openAdmin()">MỞ QUẢN LÝ</button>
+<div id="adminPanel" class="hidden">
+ <p class="note">Các yêu cầu bên dưới chỉ là dữ liệu thử nghiệm trên trình duyệt này.</p>
+ <div id="requests"></div>
+</div>
+</section>
+
+<p class="note" style="text-align:center">
+B59 CLUB - Bản thử nghiệm điểm ảo. Dữ liệu lưu trên trình duyệt hiện tại, không đồng bộ nhiều thiết bị. Không nhập thông tin ngân hàng thật vào bản demo.
+</p>
+</div>
 
 <script>
-const KEY = 'b59_balance';
+const K={
+ balance:"b59_balance",
+ accounts:"b59_accounts_v2",
+ user:"b59_current_user",
+ requests:"b59_wallet_requests",
+ payout:"b59_demo_payout_accounts"
+};
 
-const fmt = n =>
-  Math.max(0,Math.floor(n)).toLocaleString('vi-VN') + ' điểm';
+let method="Chuyển khoản ngân hàng";
+let balance=0;
+let user=localStorage.getItem(K.user);
+let requests=read(K.requests,[]);
+let payout=read(K.payout,[]);
 
-function balance(){
-  return Math.max(0,Number(localStorage.getItem(KEY)||0)||0);
+// Mã này chỉ để thử nghiệm giao diện, không phải bảo mật admin.
+const ADMIN_CODE="B59DEMO";
+
+function read(key,fallback){
+ try{return JSON.parse(localStorage.getItem(key))||fallback}
+ catch(e){return fallback}
 }
+function money(n){return Number(n).toLocaleString("vi-VN")+"đ"}
+function accounts(){return read(K.accounts,{})}
 
-function sync(){
-  const b = balance();
-  document.getElementById('balIn').textContent = fmt(b);
-  document.getElementById('balOut').textContent = fmt(b);
-  previewIn();
-  previewOut();
+function load(){
+ user=localStorage.getItem(K.user);
+ let db=accounts();
+ if(user && db[user]){
+  balance=Number(db[user].balance||0);
+  document.getElementById("username").textContent="Tài khoản: "+user;
+ }else{
+  user=null;
+  balance=0;
+  document.getElementById("username").textContent="Chưa đăng nhập";
+ }
+ document.getElementById("balance").textContent=money(balance);
+ renderHistory();
+ renderSavedAccounts();
 }
-
-function toast(message){
-  const e = document.getElementById('toast');
-  e.textContent = message;
-  e.style.display = 'block';
-  setTimeout(()=>e.style.display='none',2600);
+function saveBalance(){
+ localStorage.setItem(K.balance,String(balance));
+ if(user){
+  let db=accounts();
+  if(db[user]){
+   db[user].balance=balance;
+   localStorage.setItem(K.accounts,JSON.stringify(db));
+  }
+ }
+ load();
 }
-
-function switchTab(which){
-  document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));
-  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
-  document.getElementById(which==='in'?'tabIn':'tabOut').classList.add('active');
-  document.getElementById(which).classList.add('active');
-  sync();
+function showTab(name){
+ document.getElementById("deposit").classList.toggle("hidden",name!=="deposit");
+ document.getElementById("withdraw").classList.toggle("hidden",name!=="withdraw");
+ document.getElementById("tabDeposit").classList.toggle("active",name==="deposit");
+ document.getElementById("tabWithdraw").classList.toggle("active",name==="withdraw");
 }
-
-function chooseMethod(el){
-  document.querySelectorAll('.method').forEach(x=>x.classList.remove('active'));
-  el.classList.add('active');
+function chooseMethod(name,button){
+ method=name;
+ document.querySelectorAll("#methods button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+ document.getElementById("methodInfo").textContent=
+ "Phương thức đã chọn: "+name+". Đây chỉ là mô phỏng, không xử lý thanh toán thật.";
 }
-
-function choosePackage(el,n){
-  document.querySelectorAll('.account').forEach(x=>x.classList.remove('active'));
-  el.classList.add('active');
-  document.getElementById('inAmount').value=n;
-  previewIn();
+function setAmount(n,button){
+ document.getElementById("depositAmount").value=n;
+ document.querySelectorAll("#amounts button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
 }
-
-function setAmount(n){
-  document.getElementById('inAmount').value=n;
-  previewIn();
+function saveRequests(){
+ localStorage.setItem(K.requests,JSON.stringify(requests));
 }
-
-function setOut(n){
-  document.getElementById('outAmount').value=n;
-  previewOut();
+function createDeposit(){
+ if(!user)return alert("Bạn cần đăng nhập tại sảnh!");
+ let amount=Math.floor(Number(document.getElementById("depositAmount").value));
+ if(!Number.isSafeInteger(amount)||amount<1000)return alert("Số điểm không hợp lệ!");
+ requests.unshift({
+  id:Date.now(),user,type:"Nạp điểm demo",
+  amount,method,bank:document.getElementById("bank").value,
+  status:"Chờ duyệt",createdAt:new Date().toLocaleString("vi-VN")
+ });
+ saveRequests();
+ renderHistory();
+ alert("Đã tạo yêu cầu nạp điểm mô phỏng!");
 }
-
-function previewIn(){
-  const n=Number(document.getElementById('inAmount')?.value||0);
-  document.getElementById('inPreview').textContent=fmt(n);
+function saveAccount(){
+ if(!user)return alert("Bạn cần đăng nhập!");
+ let name=document.getElementById("accountName").value.trim();
+ let number=document.getElementById("accountNumber").value.trim();
+ if(!name||!number)return alert("Hãy nhập đầy đủ thông tin!");
+ payout=read(K.payout,[]);
+ payout=payout.filter(x=>x.user!==user);
+ payout.push({
+  user,bank:document.getElementById("withdrawBank").value,
+  name,number:"DEMO-"+number.slice(-4)
+ });
+ localStorage.setItem(K.payout,JSON.stringify(payout));
+ renderSavedAccounts();
+ alert("Đã lưu tài khoản demo.");
 }
-
-function previewOut(){
-  const n=Number(document.getElementById('outAmount')?.value||0);
-  document.getElementById('outPreview').textContent=fmt(Math.max(0,balance()-n));
+function renderSavedAccounts(){
+ let select=document.getElementById("savedAccount");
+ select.innerHTML="";
+ let list=payout.filter(x=>x.user===user);
+ list.forEach((x,i)=>{
+  let option=document.createElement("option");
+  option.value=i;
+  option.textContent=x.bank+" - "+x.name+" - "+x.number;
+  select.appendChild(option);
+ });
+ if(!list.length){
+  let option=document.createElement("option");
+  option.textContent="Chưa có tài khoản";
+  select.appendChild(option);
+ }
 }
-
-function addPoints(){
-  const n=Math.floor(Number(document.getElementById('inAmount').value));
-  if(!Number.isFinite(n)||n<1)return toast('Vui lòng nhập số điểm hợp lệ.');
-  localStorage.setItem(KEY,String(balance()+n));
-  sync();
-  toast('Đã cộng '+fmt(n)+' vào ví thử nghiệm.');
+function createWithdraw(){
+ if(!user)return alert("Bạn cần đăng nhập!");
+ let list=payout.filter(x=>x.user===user);
+ if(!list.length)return alert("Hãy lưu tài khoản demo trước!");
+ let amount=Math.floor(Number(document.getElementById("withdrawAmount").value));
+ if(!Number.isSafeInteger(amount)||amount<1000)return alert("Số điểm không hợp lệ!");
+ if(amount>balance)return alert("Số dư không đủ!");
+ balance-=amount;
+ saveBalance();
+ requests.unshift({
+  id:Date.now(),user,type:"Rút điểm demo",amount,
+  account:list[Number(document.getElementById("savedAccount").value)]||list[0],
+  status:"Chờ duyệt",createdAt:new Date().toLocaleString("vi-VN")
+ });
+ saveRequests();
+ renderHistory();
+ alert("Đã gửi yêu cầu rút điểm. Điểm được tạm giữ chờ duyệt.");
 }
-
-function removePoints(){
-  const n=Math.floor(Number(document.getElementById('outAmount').value));
-  if(!Number.isFinite(n)||n<1)return toast('Vui lòng nhập số điểm hợp lệ.');
-  if(n>balance())return toast('Số dư điểm không đủ.');
-  localStorage.setItem(KEY,String(balance()-n));
-  sync();
-  toast('Đã trừ '+fmt(n)+' khỏi ví thử nghiệm.');
+function renderHistory(){
+ let box=document.getElementById("history");
+ box.innerHTML="";
+ let list=requests.filter(x=>x.user===user);
+ if(!list.length){box.innerHTML="<small>Chưa có giao dịch.</small>";return}
+ list.forEach(x=>{
+  let div=document.createElement("div");
+  div.className="item";
+  div.textContent=x.type+" · "+money(x.amount)+" · "+x.status+" · "+x.createdAt;
+  box.appendChild(div);
+ });
 }
+function openAdmin(){
+ if(document.getElementById("adminPassword").value!==ADMIN_CODE){
+  alert("Mã demo không đúng.");
+  return;
+ }
+ document.getElementById("adminPanel").classList.remove("hidden");
+ renderAdmin();
+}
+function renderAdmin(){
+ let box=document.getElementById("requests");
+ box.innerHTML="";
+ if(!requests.length){box.textContent="Chưa có yêu cầu.";return}
+ requests.forEach((x,index)=>{
+  let div=document.createElement("div");
+  div.className="item";
+  let info=document.createElement("div");
+  info.textContent="Người chơi: "+x.user+" | "+x.type+" | "+money(x.amount)+" | "+x.status;
+  div.appendChild(info);
 
-document.getElementById('inAmount').addEventListener('input',previewIn);
-document.getElementById('outAmount').addEventListener('input',previewOut);
-window.addEventListener('storage',sync);
-sync();
+  if(x.account){
+   let detail=document.createElement("small");
+   detail.textContent="Tài khoản demo: "+x.account.bank+" - "+x.account.name+" - "+x.account.number;
+   div.appendChild(detail);
+  }
+
+  if(x.status==="Chờ duyệt"){
+   let approve=document.createElement("button");
+   approve.className="btn";
+   approve.textContent="DUYỆT DEMO";
+   approve.onclick=()=>approveRequest(index);
+   let reject=document.createElement("button");
+   reject.className="btn";
+   reject.style.marginTop="7px";
+   reject.style.background="#5b1919";
+   reject.style.color="white";
+   reject.textContent="TỪ CHỐI";
+   reject.onclick=()=>rejectRequest(index);
+   div.append(approve,reject);
+  }
+  box.appendChild(div);
+ });
+}
+function approveRequest(index){
+ let x=requests[index];
+ if(!x||x.status!=="Chờ duyệt")return;
+ if(x.type==="Nạp điểm demo"){
+  let db=accounts();
+  if(!db[x.user])return alert("Không tìm thấy tài khoản người chơi.");
+  db[x.user].balance=Number(db[x.user].balance||0)+x.amount;
+  localStorage.setItem(K.accounts,JSON.stringify(db));
+  if(x.user===user){
+   balance=db[x.user].balance;
+   saveBalance();
+  }
+ }else{
+  // Rút điểm đã bị trừ khi gửi yêu cầu.
+  // Duyệt ở đây chỉ thay đổi trạng thái mô phỏng.
+ }
+ x.status="Đã duyệt demo";
+ saveRequests();
+ renderAdmin();
+ renderHistory();
+}
+function rejectRequest(index){
+ let x=requests[index];
+ if(!x||x.status!=="Chờ duyệt")return;
+ if(x.type==="Rút điểm demo"){
+  let db=accounts();
+  if(db[x.user]){
+   db[x.user].balance=Number(db[x.user].balance||0)+x.amount;
+   localStorage.setItem(K.accounts,JSON.stringify(db));
+   if(x.user===user){
+    balance=db[x.user].balance;
+    saveBalance();
+   }
+  }
+ }
+ x.status="Đã từ chối";
+ saveRequests();
+ renderAdmin();
+ renderHistory();
+}
+window.addEventListener("storage",e=>{
+ if([K.balance,K.accounts,K.user,K.requests].includes(e.key)){
+  requests=read(K.requests,[]);
+  load();
+ }
+});
+load();
 </script>
 </body>
 </html>
