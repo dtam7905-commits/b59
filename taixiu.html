@@ -17,15 +17,15 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .wrap{max-width:900px;margin:auto;padding:14px}
 .balance{background:linear-gradient(90deg,#a50d05,#590600);border:1px solid #bd812b;border-radius:10px;padding:14px;display:flex;justify-content:space-between;align-items:center}
 .balance strong{font-size:23px;color:#ffe15b}
-.jackpot-bar{margin-top:10px;background:linear-gradient(90deg,#4a2100,#8d4406,#4a2100);border:1px solid #ffd36a;border-radius:10px;padding:11px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.jackpot-bar span{font-size:13px;color:#ffe7a3;font-weight:bold}
-.jackpot-bar b{font-size:20px;color:#fff28a;letter-spacing:.5px}
 .heading{text-align:center;color:#ffdf5c;margin:22px 0 6px;font-size:25px}
 .sub{text-align:center;color:#e8c49c;font-size:13px}
-.table{margin-top:18px;background:radial-gradient(circle at 50% 40%,#16744c,#06432d 70%,#032b20);border:7px solid #8b501b;border-radius:28px;padding:22px 14px;box-shadow:inset 0 0 30px #001b12,0 8px 18px #0008}
-.timer{text-align:center;color:#ffe58a;font-size:14px;margin-bottom:15px}
+.table{margin-top:18px;background:radial-gradient(circle at 50% 40%,#16744c,#06432d 70%,#032b20);border:7px solid #8b501b;border-radius:28px;padding:16px 14px 22px;box-shadow:inset 0 0 30px #001b12,0 8px 18px #0008}
+.mini-jp{max-width:340px;margin:0 auto 10px;background:linear-gradient(90deg,#4d2100,#8d4406,#4d2100);border:1px solid #ffd36a;border-radius:999px;padding:5px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px}
+.mini-jp span{color:#ffe8a8;font-weight:bold;white-space:nowrap}
+.mini-jp b{color:#fff394;font-size:14px;white-space:nowrap}
+.timer{text-align:center;color:#ffe58a;font-size:14px;margin-bottom:12px}
 .timer b{font-size:27px;display:block;margin-top:4px}
-.dice-area{display:flex;justify-content:center;gap:17px;padding:12px 0 23px;min-height:112px}
+.dice-area{display:flex;justify-content:center;gap:17px;padding:10px 0 20px;min-height:110px}
 .die{width:75px;height:75px;background:linear-gradient(145deg,#fff,#dedede);border-radius:13px;box-shadow:0 5px 0 #999,0 8px 12px #001b13;display:grid;place-items:center;color:#a90000;font-size:44px;font-weight:900}
 .total{text-align:center;color:#ffe68b;font-weight:bold;font-size:18px;min-height:25px}
 .pool-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
@@ -36,10 +36,13 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .choice:last-child{background:linear-gradient(#c83216,#790800);box-shadow:0 4px 0 #4c0800}
 .choice.active{outline:3px solid #fff2a4;filter:brightness(1.25)}
 .choice small{display:block;font-size:11px;font-weight:normal;margin-top:5px}
-.betbox{background:#480700;border:1px solid #a86d22;border-radius:12px;padding:15px}
+.betbox{display:none;background:#480700;border:1px solid #a86d22;border-radius:12px;padding:15px}
+.betbox.open{display:block}
 .betbox h3{margin:0 0 12px;color:#ffdf61}
-.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.quick button{padding:11px 3px;background:#720b04;border:1px solid #c18b31;border-radius:7px;color:#ffe7a3;font-weight:bold}
+.quick{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.chip{padding:10px 3px;background:radial-gradient(circle at 30% 30%,#ffdf70,#b47716);border:2px dashed #fff0b8;border-radius:999px;color:#380c00;font-weight:900;font-size:12px;box-shadow:0 3px 0 #5b3703}
+.chip.selected-chip{outline:2px solid #fff;transform:translateY(-1px)}
+.chip.clear-chip{background:#720b04;border:1px solid #c18b31;color:#ffe7a3;border-radius:8px}
 input{width:100%;padding:13px;background:#fff;color:#222;border:1px solid #bd8b43;border-radius:8px;font-size:16px;margin:12px 0}
 .primary{width:100%;padding:15px;background:linear-gradient(#f4d16a,#b47716);border:1px solid #ffe18b;border-radius:9px;color:#3e1000;font-size:16px;font-weight:900}
 .status{text-align:center;color:#ffe28a;min-height:24px;margin:12px 0 0;font-size:13px;overflow-wrap:anywhere}
@@ -58,11 +61,11 @@ input{width:100%;padding:13px;background:#fff;color:#222;border:1px solid #bd8b4
 .notice{font-size:11px;color:#d5b69a;line-height:1.5;text-align:center;margin-top:20px}
 @media(max-width:520px){
  .wrap{padding:10px}
- .table{padding:17px 9px;border-width:5px}
+ .table{padding:14px 9px 18px;border-width:5px}
  .die{width:65px;height:65px;font-size:38px}
  .dice-area{gap:12px}
  .choice{font-size:20px;padding:16px 5px}
- .jackpot-bar{flex-direction:column;align-items:flex-start}
+ .quick{grid-template-columns:repeat(3,1fr)}
 }
 </style>
 </head>
@@ -80,15 +83,15 @@ input{width:100%;padding:13px;background:#fff;color:#222;border:1px solid #bd8b4
   <strong id="balance">Đang tải...</strong>
  </section>
 
- <section class="jackpot-bar">
-  <span>🏆 HŨ TÀI XỈU (3 LỤC = NỔ TÀI · 3 NHẤT = NỔ XỈU)</span>
-  <b id="jackpotDisplay">Đang tải...</b>
- </section>
-
  <h1 class="heading">🎲 TÀI XỈU</h1>
  <p class="sub">BÀN XÚC XẮC B59 CLUB</p>
 
  <section class="table">
+  <div class="mini-jp">
+   <span>🏆 HŨ TÀI XỈU</span>
+   <b id="jackpotDisplay">Đang tải...</b>
+  </div>
+
   <div class="timer">
    THỜI GIAN PHIÊN
    <b id="timer">--</b>
@@ -120,18 +123,19 @@ input{width:100%;padding:13px;background:#fff;color:#222;border:1px solid #bd8b4
   </button>
  </div>
 
- <section class="betbox">
-  <h3>💰 CHỌN ĐIỂM CƯỢC</h3>
+ <section class="betbox" id="betBox">
+  <h3 id="betBoxTitle">💰 CHIP ĐẶT CƯỢC</h3>
 
   <div class="quick">
-   <button data-bet="1000">1.000</button>
-   <button data-bet="5000">5.000</button>
-   <button data-bet="10000">10.000</button>
-   <button data-bet="50000">50.000</button>
+   <button type="button" class="chip" data-bet="1000">+1K</button>
+   <button type="button" class="chip" data-bet="5000">+5K</button>
+   <button type="button" class="chip" data-bet="10000">+10K</button>
+   <button type="button" class="chip" data-bet="50000">+50K</button>
+   <button type="button" class="chip clear-chip" id="clearBetBtn">XÓA</button>
   </div>
 
   <input id="bet" type="number" min="1"
-   placeholder="Nhập số điểm muốn cược">
+   placeholder="Bấm chip hoặc nhập số điểm muốn cược">
 
   <button class="primary" id="place">
    XÁC NHẬN ĐẶT CƯỢC
@@ -159,7 +163,7 @@ input{width:100%;padding:13px;background:#fff;color:#222;border:1px solid #bd8b4
  <a class="back" href="sanh.html">⌂ TRỞ VỀ SẢNH B59</a>
 
  <p class="notice">
-  Điểm ảo giải trí. Phiên, số dư, hũ, cược và chat được đồng bộ qua Firestore.
+  Điểm ảo giải trí. Phiên, hũ, số dư, cược và chat được đồng bộ qua Firestore.
  </p>
 
 </main>
@@ -171,7 +175,7 @@ import {
  db,
  onAuthStateChanged,
  doc,
- getDoc,
+ setDoc,
  collection,
  addDoc,
  onSnapshot,
@@ -187,6 +191,11 @@ const $ = id => document.getElementById(id);
 
 const faces = ["","⚀","⚁","⚂","⚃","⚄","⚅"];
 const DEFAULT_JACKPOT = 5000000;
+const DURATION = 30;
+const BOT_NAMES = [
+ "MinhHoang88","LinhChi_tx","TuanKiet99","BaoNgoc68",
+ "DucThinh79","KhanhVy24","HoangNam_b59","ThaoMy01"
+];
 
 let user = null;
 let room = null;
@@ -203,6 +212,9 @@ let balance = 0;
 let currentBetRound = "";
 let currentPoolRound = "";
 let lastSettledAnnounced = "";
+let activeRoundSeeded = "";
+let roundStepChatSent = {};
+let roomActionBusy = false;
 
 function money(n){
  return Math.floor(Number(n)||0).toLocaleString("vi-VN")+"đ";
@@ -210,6 +222,19 @@ function money(n){
 
 function status(t){
  $("status").textContent=t;
+}
+
+function parseEndMs(endsAt){
+ if(!endsAt) return NaN;
+ if(typeof endsAt.toMillis==="function") return endsAt.toMillis();
+ if(typeof endsAt==="number") return endsAt;
+ if(typeof endsAt==="string"){
+  const num=Number(endsAt);
+  if(Number.isFinite(num) && endsAt.trim()!=="") return num;
+  const parsed=Date.parse(endsAt);
+  if(Number.isFinite(parsed)) return parsed;
+ }
+ return NaN;
 }
 
 function getOutcomeObj(data){
@@ -238,12 +263,20 @@ function renderJackpot(){
   $("jackpotDisplay").textContent = money(DEFAULT_JACKPOT);
   return;
  }
- const base = Number(room.jackpot ?? DEFAULT_JACKPOT);
- const rate = Number(room.jackpotRatePerSec ?? 1200);
- const lastTick = Number(room.jackpotUpdatedAtMs || Date.now());
- const elapsedSec = room.status==="open" ? Math.max(0, (Date.now()-lastTick)/1000) : 0;
- const currentJp = Math.floor(base + elapsedSec * rate);
- $("jackpotDisplay").textContent = money(currentJp);
+ const jp = Math.floor(Number(room.jackpot ?? DEFAULT_JACKPOT));
+ $("jackpotDisplay").textContent = money(jp);
+}
+
+function syncChipBoxVisibility(){
+ const show = Boolean(selected || myBet);
+ $("betBox").classList.toggle("open", show);
+ if(selected){
+  $("betBoxTitle").textContent = "💰 CHIP CƯỢC CỬA " + selected.toUpperCase();
+ }else if(myBet?.choice){
+  $("betBoxTitle").textContent = "💰 CHIP CƯỢC CỬA " + String(myBet.choice).toUpperCase();
+ }else{
+  $("betBoxTitle").textContent = "💰 CHIP ĐẶT CƯỢC";
+ }
 }
 
 function choose(type){
@@ -258,12 +291,22 @@ function choose(type){
   return;
  }
 
+ if(myBet){
+  selected=myBet.choice;
+  $("tai").classList.toggle("active",selected==="tai");
+  $("xiu").classList.toggle("active",selected==="xiu");
+  syncChipBoxVisibility();
+  status("Bạn đã đặt "+money(myBet.amount)+" vào "+selected.toUpperCase()+".");
+  return;
+ }
+
  selected=type;
 
  $("tai").classList.toggle("active",type==="tai");
  $("xiu").classList.toggle("active",type==="xiu");
+ syncChipBoxVisibility();
 
- status("Đã chọn "+type.toUpperCase()+". Nhập điểm cược.");
+ status("Đã chọn "+type.toUpperCase()+". Chọn chip hoặc nhập điểm cược.");
 }
 
 $("tai").onclick=()=>choose("tai");
@@ -271,9 +314,20 @@ $("xiu").onclick=()=>choose("xiu");
 
 document.querySelectorAll("[data-bet]").forEach(b=>{
  b.onclick=()=>{
-  $("bet").value=b.dataset.bet;
+  if($("bet").disabled) return;
+  document.querySelectorAll("[data-bet]").forEach(x=>x.classList.remove("selected-chip"));
+  b.classList.add("selected-chip");
+  const addVal=Number(b.dataset.bet)||0;
+  const curVal=Math.max(0,Math.floor(Number($("bet").value)||0));
+  $("bet").value=curVal+addVal;
  };
 });
+
+$("clearBetBtn").onclick=()=>{
+ if($("bet").disabled) return;
+ document.querySelectorAll("[data-bet]").forEach(x=>x.classList.remove("selected-chip"));
+ $("bet").value="";
+};
 
 function listenBalance(){
  if(stopUser){
@@ -308,6 +362,7 @@ function listenMyBet(roundId){
 
  $("bet").disabled=false;
  $("place").disabled=true;
+ syncChipBoxVisibility();
 
  if(!user || !roundId) return;
 
@@ -331,6 +386,7 @@ function listenMyBet(roundId){
 
    $("tai").classList.toggle("active",selected==="tai");
    $("xiu").classList.toggle("active",selected==="xiu");
+   syncChipBoxVisibility();
 
    $("bet").value=myBet.amount;
    $("bet").disabled=true;
@@ -353,6 +409,7 @@ function listenMyBet(roundId){
 
    $("bet").disabled=false;
    $("place").disabled=room?.status!=="open";
+   syncChipBoxVisibility();
 
   }
 
@@ -402,6 +459,158 @@ function listenRoundPools(roundId){
  });
 }
 
+// BOT CƯỢC & BOT CHAT CHẠY THEO TỪNG PHIÊN
+async function seedRoundBotsAndChat(roundId, phase){
+ if(!user || !roundId) return;
+ const rKey=String(roundId);
+
+ if(phase==="open" && activeRoundSeeded!==rKey){
+  activeRoundSeeded=rKey;
+  const botCount=2+Math.floor(Math.random()*3);
+  const picks=[1000,5000,10000,20000];
+  for(let i=0;i<botCount;i++){
+   const side=Math.random()<0.5?"tai":"xiu";
+   const amount=picks[Math.floor(Math.random()*picks.length)];
+   const name=BOT_NAMES[(Math.floor(Math.random()*BOT_NAMES.length)+i)%BOT_NAMES.length];
+   const botUid=`bot_${rKey}_r_${i}`;
+   try{
+    await setDoc(doc(db,"gameRooms","taixiu","bets",`${rKey}_${botUid}`),{
+     uid:botUid,
+     email:`${name}@bot.b59`,
+     choice:side,
+     amount,
+     isBot:true,
+     settled:false,
+     payout:0,
+     roundId:rKey,
+     createdAt:serverTimestamp()
+    },{merge:true});
+   }catch{}
+  }
+ }
+
+ const stepKey=`${rKey}_${phase}`;
+ if(roundStepChatSent[stepKey]) return;
+ roundStepChatSent[stepKey]=true;
+
+ const botName=BOT_NAMES[Math.floor(Math.random()*BOT_NAMES.length)];
+ const shortRound=rKey.slice(-6);
+ const lineText = phase==="open"
+  ? `Phiên #${shortRound} mở rồi, anh em vào Tài hay Xỉu đây?`
+  : phase==="mid"
+   ? `Phiên #${shortRound} đang chạy, canh hũ nổ nào anh em!`
+   : `Hết giờ phiên #${shortRound}, chờ mở bát nào!`;
+
+ try{
+  await addDoc(collection(db,"gameRooms","taixiu","chat"),{
+   uid:"bot_round_"+stepKey,
+   sender:botName,
+   text:lineText,
+   isBot:true,
+   roundId:rKey,
+   createdAt:serverTimestamp()
+  });
+ }catch{}
+}
+
+// TỰ ĐỘNG DUY TRÌ PHIÊN KHI NGƯỜI CHƠI MỞ BÀN
+async function ensureClientRoomLoop(){
+ if(!user || roomActionBusy) return;
+ roomActionBusy=true;
+ try{
+  const roomRef=doc(db,"gameRooms","taixiu");
+  await runTransaction(db,async tx=>{
+   const snap=await tx.get(roomRef);
+   const now=Date.now();
+   if(!snap.exists()){
+    const roundId=String(now)+"-taixiu";
+    tx.set(roomRef,{
+     game:"taixiu",
+     roundId,
+     status:"open",
+     duration:DURATION,
+     endsAt:now+DURATION*1000,
+     mode:"random",
+     presetOutcome:null,
+     outcome:null,
+     result:null,
+     jackpot:DEFAULT_JACKPOT,
+     jackpotPaid:0,
+     openedBy:user.uid,
+     createdAt:serverTimestamp(),
+     nextOpenAt:null
+    });
+    return;
+   }
+   const r=snap.data();
+   const endMs=parseEndMs(r.endsAt);
+   const nextOpenMs=parseEndMs(r.nextOpenAt);
+
+   if(r.status==="open" && Number.isFinite(endMs) && now>=endMs){
+    const dice=Array.from({length:3},()=>1+Math.floor(Math.random()*6));
+    const total=dice.reduce((a,b)=>a+b,0);
+    const isJackpotTai=dice.every(n=>n===6);
+    const isJackpotXiu=dice.every(n=>n===1);
+    const outcome={
+     dice,
+     total,
+     result:total>=11?"tai":"xiu",
+     jackpot:isJackpotTai||isJackpotXiu,
+     jackpotSide:isJackpotTai?"tai":isJackpotXiu?"xiu":null
+    };
+    const roundId=String(r.roundId||now+"-taixiu");
+    const histRef=doc(db,"gameRooms","taixiu","rounds",roundId);
+    const histSnap=await tx.get(histRef);
+    if(!histSnap.exists()){
+     tx.set(histRef,{
+      game:"taixiu",
+      roundId,
+      outcome,
+      result:outcome.result,
+      jackpot:Boolean(outcome.jackpot),
+      mode:r.mode||"random",
+      createdAt:serverTimestamp(),
+      publishedBy:"client_auto"
+     });
+    }
+    tx.set(roomRef,{
+     status:"closed",
+     outcome,
+     result:outcome.result,
+     closedAt:serverTimestamp(),
+     nextOpenAt:now+2200
+    },{merge:true});
+    return;
+   }
+
+   if(r.status!=="open" && (!nextOpenMs || now>=nextOpenMs)){
+    const roundId=String(now)+"-taixiu";
+    const curJp=Number.isFinite(Number(r.jackpot)) ? Number(r.jackpot) : DEFAULT_JACKPOT;
+    tx.set(roomRef,{
+     game:"taixiu",
+     roundId,
+     status:"open",
+     duration:DURATION,
+     endsAt:now+DURATION*1000,
+     mode:"random",
+     presetOutcome:null,
+     outcome:null,
+     result:null,
+     jackpot:curJp,
+     jackpotPaid:0,
+     openedBy:user.uid,
+     createdAt:serverTimestamp(),
+     nextOpenAt:null
+    });
+   }
+  });
+ }catch(e){
+  console.error("Lỗi đồng bộ vòng phiên:",e);
+ }finally{
+  roomActionBusy=false;
+ }
+}
+
 function showRoom(data){
 
  room=data;
@@ -415,7 +624,7 @@ function showRoom(data){
   $("tai").disabled=true;
   $("xiu").disabled=true;
 
-  status("Đang chờ phiên Tài Xỉu.");
+  status("Đang khởi tạo phiên Tài Xỉu...");
 
   listenMyBet(null);
   listenRoundPools(null);
@@ -428,6 +637,7 @@ function showRoom(data){
 
  if(data.status==="open"){
   $("total").textContent="ĐANG MỞ PHIÊN "+roundId;
+  seedRoundBotsAndChat(roundId,"open");
  }else if(data.status==="rolling"){
   $("total").textContent="ĐANG LẮC XÚC XẮC...";
  }else if(out && Array.isArray(out.dice) && out.dice.length===3){
@@ -435,6 +645,7 @@ function showRoom(data){
    ? `🔥 NỔ HŨ ${String(out.result||"").toUpperCase()} (${out.total} ĐIỂM)`
    : `KẾT QUẢ: ${out.total} ĐIỂM — ${String(out.result||"").toUpperCase()}`;
   $("total").textContent=label;
+  seedRoundBotsAndChat(roundId,"closed");
  }else{
   $("total").textContent="PHIÊN ĐÃ ĐÓNG";
  }
@@ -456,7 +667,7 @@ function showRoom(data){
 
  if(data.status==="open"){
   if(!myBet){
-   status("Phiên đang mở. Hãy chọn Tài hoặc Xỉu.");
+   status("Phiên đang mở. Bấm chọn Tài hoặc Xỉu để hiện chip cược.");
   }
  }else if(data.status!=="open" && out && lastSettledAnnounced!==roundId && !myBet){
   lastSettledAnnounced=roundId;
@@ -468,6 +679,10 @@ function showRoom(data){
  }
 
  if(currentBetRound!==roundId){
+  selected="";
+  $("tai").classList.remove("active");
+  $("xiu").classList.remove("active");
+  $("bet").value="";
   listenMyBet(roundId);
  }else{
   $("place").disabled=data.status!=="open" || !!myBet;
@@ -488,16 +703,11 @@ function listenTimer(){
 
   if(!room || room.status!=="open" || !room.endsAt){
    $("timer").textContent="--";
+   ensureClientRoomLoop();
    return;
   }
 
-  let end;
-
-  if(typeof room.endsAt.toMillis==="function"){
-   end=room.endsAt.toMillis();
-  }else{
-   end=Number(room.endsAt);
-  }
+  const end=parseEndMs(room.endsAt);
 
   if(!Number.isFinite(end)){
    $("timer").textContent="--";
@@ -508,11 +718,16 @@ function listenTimer(){
 
   $("timer").textContent=left;
 
+  if(left>0 && left<=15 && room.roundId){
+   seedRoundBotsAndChat(String(room.roundId),"mid");
+  }
+
   if(left===0){
    $("place").disabled=true;
    if(!myBet){
     status("Đã hết thời gian đặt cược. Đang tổng kết phiên.");
    }
+   ensureClientRoomLoop();
   }
 
  },250);
@@ -624,6 +839,7 @@ $("chatForm").onsubmit=async e=>{
    sender:user.email ? user.email.split("@")[0] : "Người chơi",
    text:txt,
    isBot:false,
+   roundId:room?.roundId ? String(room.roundId) : "",
    createdAt:serverTimestamp()
   });
  }catch(err){
@@ -689,9 +905,6 @@ $("place").onclick=async()=>{
    const curBal=Number(uSnap.data().balance||0);
    if(curBal<amount) throw Error("Số dư không đủ.");
 
-   const curJp=Number(rSnap.data().jackpot ?? DEFAULT_JACKPOT);
-   const jpAdd=Math.max(10, Math.floor(amount * 0.05));
-
    tx.update(userRef,{
     balance: curBal - amount
    });
@@ -706,11 +919,6 @@ $("place").onclick=async()=>{
     payout:0,
     roundId:roundIdStr,
     createdAt:serverTimestamp()
-   });
-
-   tx.update(roomRef,{
-    jackpot: curJp + jpAdd,
-    jackpotUpdatedAtMs: Date.now()
    });
   });
 
@@ -740,8 +948,10 @@ onAuthStateChanged(auth,async current=>{
 
  currentBetRound="";
  currentPoolRound="";
+ activeRoundSeeded="";
  myBet=null;
  room=null;
+ syncChipBoxVisibility();
 
  if(!user){
 
@@ -776,6 +986,7 @@ onAuthStateChanged(auth,async current=>{
    }
   );
 
+  await ensureClientRoomLoop();
   listenHistory();
   listenTimer();
 
