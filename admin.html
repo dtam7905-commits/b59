@@ -15,12 +15,18 @@ input{width:100%;padding:13px;margin:7px 0;background:#080e19;color:white;border
 button{padding:10px 14px;border:0;border-radius:7px;background:#d9a832;color:#17100a;font-weight:bold;cursor:pointer;margin:3px}
 button.red{background:#b93636;color:white}
 button.gray{background:#46516a;color:white}
+button:disabled{opacity:.4;cursor:not-allowed}
 table{width:100%;border-collapse:collapse;min-width:650px}
 th,td{padding:11px;border-bottom:1px solid #343d50;text-align:left;font-size:13px}
 th{color:#ffd36a}
 .tablebox{overflow-x:auto}
 .hidden{display:none}
-.status{color:#ffd36a}
+.status{color:#ffd36a;line-height:1.6}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:#080e19;padding:13px;border-radius:9px;border:1px solid #343d50}
+.stat b{display:block;color:#ffd36a;font-size:22px;margin-top:5px}
+.dice{font-size:35px;text-align:center;padding:10px}
+@media(max-width:600px){body{padding:8px}.statgrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -36,10 +42,41 @@ th{color:#ffd36a}
 </div>
 
 <div id="adminPanel" class="hidden">
+
 <div class="card">
 <h3>Xin chào quản trị viên</h3>
 <p id="adminEmail"></p>
 <button class="red" id="logoutBtn">Đăng xuất</button>
+</div>
+
+<div class="card">
+<h3>🎲 ĐIỀU KHIỂN TÀI XỈU</h3>
+<div class="statgrid">
+ <div class="stat">Mã phiên<b id="roundId">---</b></div>
+ <div class="stat">Trạng thái<b id="gameStatus">Chưa mở</b></div>
+ <div class="stat">Thời gian còn lại<b id="gameTimer">--</b></div>
+</div>
+
+<div class="dice" id="diceResult">⚀　⚁　⚂</div>
+<p class="status" id="gameMessage">Chưa có phiên Tài Xỉu.</p>
+
+<button id="openRound">▶ MỞ PHIÊN 20 GIÂY</button>
+<button class="red" id="finishRound" disabled>🎲 ĐÓNG CƯỢC & CÔNG BỐ</button>
+<p class="status">
+Chỉ Admin được điều khiển phiên. Kết quả được lưu trên Firestore và các thiết bị có thể cùng xem.
+</p>
+</div>
+
+<div class="card">
+<h3>📋 CƯỢC TRONG PHIÊN HIỆN TẠI</h3>
+<div class="tablebox">
+<table>
+<thead>
+<tr><th>Email</th><th>UID</th><th>Lựa chọn</th><th>Điểm cược</th></tr>
+</thead>
+<tbody id="betsTable"></tbody>
+</table>
+</div>
 </div>
 
 <div class="card">
@@ -63,195 +100,334 @@ th{color:#ffd36a}
 </table>
 </div>
 </div>
+
 <p id="message" class="status"></p>
 </div>
 </div>
 
 <script type="module">
 import {
-  auth, db, signInWithEmailAndPassword, signOut,
-  onAuthStateChanged, doc, getDoc, collection,
-  onSnapshot, runTransaction
+ auth, db, signInWithEmailAndPassword, signOut,
+ onAuthStateChanged, doc, getDoc, collection,
+ onSnapshot, runTransaction, setDoc, addDoc,
+ serverTimestamp, query, where
 } from "./firebase.js";
 
 const $ = id => document.getElementById(id);
 
-let stopUsers = null;
-let stopRequests = null;
+let stopUsers=null;
+let stopRequests=null;
+let stopRoom=null;
+let stopBets=null;
+let currentRoom=null;
+let timer=null;
+let adminUser=null;
 
-function message(text){
-  $("message").textContent = text;
-}
+function message(text){$("message").textContent=text;}
+function gameMessage(text){$("gameMessage").textContent=text;}
 
 function stopListeners(){
-  if(stopUsers) stopUsers();
-  if(stopRequests) stopRequests();
-  stopUsers = null;
-  stopRequests = null;
+ [stopUsers,stopRequests,stopRoom,stopBets].forEach(fn=>{
+  if(fn) fn();
+ });
+ stopUsers=stopRequests=stopRoom=stopBets=null;
+ if(timer) clearInterval(timer);
 }
 
-$("loginBtn").onclick = async () => {
-  $("loginMsg").textContent = "Đang đăng nhập...";
-  try {
-    await signInWithEmailAndPassword(
-      auth,
-      $("email").value.trim(),
-      $("password").value
-    );
-  } catch(error) {
-    $("loginMsg").textContent = "Lỗi đăng nhập: " + error.message;
-  }
+$("loginBtn").onclick=async()=>{
+ $("loginMsg").textContent="Đang đăng nhập...";
+ try{
+  await signInWithEmailAndPassword(
+   auth,$("email").value.trim(),$("password").value
+  );
+ }catch(error){
+  $("loginMsg").textContent="Lỗi đăng nhập: "+error.message;
+ }
 };
 
-$("logoutBtn").onclick = () => signOut(auth);
+$("logoutBtn").onclick=()=>signOut(auth);
 
-onAuthStateChanged(auth, async user => {
-  stopListeners();
-  $("loginBox").classList.remove("hidden");
-  $("adminPanel").classList.add("hidden");
+onAuthStateChanged(auth,async user=>{
+ stopListeners();
+ adminUser=null;
+ $("loginBox").classList.remove("hidden");
+ $("adminPanel").classList.add("hidden");
+ if(!user)return;
 
-  if(!user) return;
-
-  try {
-    const adminDoc = await getDoc(doc(db,"admins",user.uid));
-
-    if(!adminDoc.exists()){
-      $("loginMsg").textContent = "Tài khoản này không có quyền Admin.";
-      await signOut(auth);
-      return;
-    }
-
-    $("loginBox").classList.add("hidden");
-    $("adminPanel").classList.remove("hidden");
-    $("adminEmail").textContent = user.email || user.uid;
-
-    loadUsers();
-    loadRequests();
-
-  } catch(error) {
-    $("loginMsg").textContent = "Không kiểm tra được quyền Admin: " + error.message;
+ try{
+  const adminDoc=await getDoc(doc(db,"admins",user.uid));
+  if(!adminDoc.exists()){
+   $("loginMsg").textContent="Tài khoản này không có quyền Admin.";
+   await signOut(auth);
+   return;
   }
+
+  adminUser=user;
+  $("loginBox").classList.add("hidden");
+  $("adminPanel").classList.remove("hidden");
+  $("adminEmail").textContent=user.email||user.uid;
+
+  loadUsers();
+  loadRequests();
+  listenRoom();
+ }catch(error){
+  $("loginMsg").textContent="Không kiểm tra được quyền Admin: "+error.message;
+ }
 });
 
 function loadUsers(){
-  stopUsers = onSnapshot(collection(db,"users"), snapshot => {
-    $("usersTable").innerHTML = "";
-
-    snapshot.forEach(item => {
-      const data = item.data();
-      const tr = document.createElement("tr");
-
-      [data.email || "(không có email)",
-       Number(data.balance || 0).toLocaleString("vi-VN"),
-       item.id].forEach(value => {
-        const td = document.createElement("td");
-        td.textContent = value;
-        tr.appendChild(td);
-      });
-
-      $("usersTable").appendChild(tr);
-    });
-  }, error => message("Lỗi tải người chơi: " + error.message));
+ stopUsers=onSnapshot(collection(db,"users"),snapshot=>{
+  $("usersTable").innerHTML="";
+  snapshot.forEach(item=>{
+   const data=item.data();
+   const tr=document.createElement("tr");
+   [
+    data.email||"(không có email)",
+    Number(data.balance||0).toLocaleString("vi-VN"),
+    item.id
+   ].forEach(value=>{
+    const td=document.createElement("td");
+    td.textContent=value;
+    tr.appendChild(td);
+   });
+   $("usersTable").appendChild(tr);
+  });
+ },error=>message("Lỗi tải người chơi: "+error.message));
 }
 
 function loadRequests(){
-  stopRequests = onSnapshot(collection(db,"walletRequests"), snapshot => {
-    $("requestsTable").innerHTML = "";
+ stopRequests=onSnapshot(collection(db,"walletRequests"),snapshot=>{
+  $("requestsTable").innerHTML="";
+  snapshot.forEach(item=>{
+   const data=item.data();
+   const tr=document.createElement("tr");
+   [
+    data.email||data.uid||"",
+    data.type==="deposit"?"Nạp điểm":"Rút điểm",
+    Number(data.amount||0).toLocaleString("vi-VN"),
+    data.status||""
+   ].forEach(value=>{
+    const td=document.createElement("td");
+    td.textContent=value;
+    tr.appendChild(td);
+   });
 
-    snapshot.forEach(item => {
-      const data = item.data();
-      const tr = document.createElement("tr");
+   const action=document.createElement("td");
+   if(data.status==="pending"){
+    const approve=document.createElement("button");
+    approve.textContent="Duyệt";
+    approve.onclick=()=>processRequest(item.id,true);
 
-      const values = [
-        data.email || data.uid || "",
-        data.type === "deposit" ? "Nạp điểm" : "Rút điểm",
-        Number(data.amount || 0).toLocaleString("vi-VN"),
-        data.status || ""
-      ];
+    const reject=document.createElement("button");
+    reject.textContent="Từ chối";
+    reject.className="red";
+    reject.onclick=()=>processRequest(item.id,false);
 
-      values.forEach(value => {
-        const td = document.createElement("td");
-        td.textContent = value;
-        tr.appendChild(td);
-      });
-
-      const action = document.createElement("td");
-
-      if(data.status === "pending"){
-        const approve = document.createElement("button");
-        approve.textContent = "Duyệt";
-        approve.onclick = () => processRequest(item.id, true);
-
-        const reject = document.createElement("button");
-        reject.textContent = "Từ chối";
-        reject.className = "red";
-        reject.onclick = () => processRequest(item.id, false);
-
-        action.append(approve,reject);
-      } else {
-        action.textContent = "Đã xử lý";
-      }
-
-      tr.appendChild(action);
-      $("requestsTable").appendChild(tr);
-    });
-  }, error => message("Lỗi tải yêu cầu: " + error.message));
+    action.append(approve,reject);
+   }else{
+    action.textContent="Đã xử lý";
+   }
+   tr.appendChild(action);
+   $("requestsTable").appendChild(tr);
+  });
+ },error=>message("Lỗi tải yêu cầu: "+error.message));
 }
 
-async function processRequest(requestId, approve){
-  if(!confirm(approve ? "Xác nhận duyệt yêu cầu?" : "Xác nhận từ chối yêu cầu?")) return;
+async function processRequest(requestId,approve){
+ if(!confirm(approve?"Xác nhận duyệt yêu cầu?":"Xác nhận từ chối yêu cầu?"))return;
+ try{
+  await runTransaction(db,async transaction=>{
+   const requestRef=doc(db,"walletRequests",requestId);
+   const requestSnap=await transaction.get(requestRef);
+   if(!requestSnap.exists())throw new Error("Yêu cầu không tồn tại.");
 
-  try {
-    await runTransaction(db, async transaction => {
-      const requestRef = doc(db,"walletRequests",requestId);
-      const requestSnap = await transaction.get(requestRef);
+   const request=requestSnap.data();
+   if(request.status!=="pending")throw new Error("Yêu cầu đã được xử lý.");
 
-      if(!requestSnap.exists()) throw new Error("Yêu cầu không tồn tại.");
+   const userRef=doc(db,"users",request.uid);
+   const userSnap=await transaction.get(userRef);
+   if(!userSnap.exists())throw new Error("Không tìm thấy người chơi.");
 
-      const request = requestSnap.data();
+   const amount=Number(request.amount);
+   if(!Number.isSafeInteger(amount)||amount<=0)
+    throw new Error("Số điểm không hợp lệ.");
 
-      if(request.status !== "pending") {
-        throw new Error("Yêu cầu đã được xử lý.");
-      }
+   const balance=Number(userSnap.data().balance||0);
 
-      const userRef = doc(db,"users",request.uid);
-      const userSnap = await transaction.get(userRef);
+   if(approve){
+    let newBalance=balance;
+    if(request.type==="deposit")newBalance=balance+amount;
+    else if(request.type==="withdraw"){
+     if(balance<amount)throw new Error("Người chơi không đủ số dư.");
+     newBalance=balance-amount;
+    }else throw new Error("Loại yêu cầu không hợp lệ.");
 
-      if(!userSnap.exists()) throw new Error("Không tìm thấy người chơi.");
+    transaction.update(userRef,{balance:newBalance});
+   }
 
-      const amount = Number(request.amount);
+   transaction.update(requestRef,{
+    status:approve?"approved":"rejected",
+    processedAt:new Date().toISOString()
+   });
+  });
+  message(approve?"Đã duyệt yêu cầu.":"Đã từ chối yêu cầu.");
+ }catch(error){
+  message("Không xử lý được: "+error.message);
+ }
+}
 
-      if(!Number.isSafeInteger(amount) || amount <= 0) {
-        throw new Error("Số điểm không hợp lệ.");
-      }
+// LẮNG NGHE PHÒNG CHUNG
+function listenRoom(){
+ stopRoom=onSnapshot(doc(db,"gameRooms","taixiu"),snap=>{
+  currentRoom=snap.exists()?snap.data():null;
+  renderRoom();
+  listenBets();
+ },error=>gameMessage("Lỗi đọc phòng: "+error.message));
+}
 
-      const balance = Number(userSnap.data().balance || 0);
-      let newBalance = balance;
+function renderRoom(){
+ if(!currentRoom){
+  $("roundId").textContent="---";
+  $("gameStatus").textContent="Chưa mở";
+  $("gameTimer").textContent="--";
+  $("diceResult").textContent="⚀　⚁　⚂";
+  $("openRound").disabled=false;
+  $("finishRound").disabled=true;
+  return;
+ }
 
-      if(approve){
-        if(request.type === "deposit"){
-          newBalance = balance + amount;
-        } else if(request.type === "withdraw"){
-          if(balance < amount) throw new Error("Người chơi không đủ số dư.");
-          newBalance = balance - amount;
-        } else {
-          throw new Error("Loại yêu cầu không hợp lệ.");
-        }
+ const r=currentRoom;
+ $("roundId").textContent=r.roundId||"---";
+ $("gameStatus").textContent=r.status||"---";
+ $("diceResult").textContent=Array.isArray(r.dice)
+  ?r.dice.map(v=>["","⚀","⚁","⚂","⚃","⚄","⚅"][v]).join("　")
+  :"⚀　⚁　⚂";
 
-        transaction.update(userRef,{balance:newBalance});
-      }
+ $("openRound").disabled=r.status==="open";
+ $("finishRound").disabled=r.status!=="open";
 
-      transaction.update(requestRef,{
-        status: approve ? "approved" : "rejected",
-        processedAt: new Date().toISOString()
-      });
-    });
-
-    message(approve ? "Đã duyệt yêu cầu." : "Đã từ chối yêu cầu.");
-  } catch(error) {
-    message("Không xử lý được: " + error.message);
+ if(timer)clearInterval(timer);
+ const updateTimer=()=>{
+  if(!currentRoom||currentRoom.status!=="open"){
+   $("gameTimer").textContent="--";
+   return;
   }
+  const left=Math.max(0,Math.ceil((Number(currentRoom.endsAt)-Date.now())/1000));
+  $("gameTimer").textContent=left+" giây";
+  $("finishRound").disabled=left>0;
+ };
+ updateTimer();
+ timer=setInterval(updateTimer,250);
 }
+
+function listenBets(){
+ if(stopBets)stopBets();
+ $("betsTable").innerHTML="";
+ if(!currentRoom?.roundId)return;
+
+ const q=query(
+  collection(db,"gameRooms","taixiu","bets"),
+  where("roundId","==",String(currentRoom.roundId))
+ );
+
+ stopBets=onSnapshot(q,snapshot=>{
+  $("betsTable").innerHTML="";
+  if(snapshot.empty){
+   const tr=document.createElement("tr");
+   const td=document.createElement("td");
+   td.colSpan=4;
+   td.textContent="Chưa có cược.";
+   tr.appendChild(td);
+   $("betsTable").appendChild(tr);
+   return;
+  }
+
+  snapshot.forEach(item=>{
+   const x=item.data();
+   const tr=document.createElement("tr");
+   [
+    x.email||"",
+    x.uid||"",
+    x.choice==="tai"?"TÀI":"XỈU",
+    Number(x.amount||0).toLocaleString("vi-VN")
+   ].forEach(value=>{
+    const td=document.createElement("td");
+    td.textContent=value;
+    tr.appendChild(td);
+   });
+   $("betsTable").appendChild(tr);
+  });
+ },error=>gameMessage("Lỗi tải cược: "+error.message));
+}
+
+// MỞ PHIÊN MỚI
+$("openRound").onclick=async()=>{
+ if(!adminUser)return;
+ if(currentRoom?.status==="open"){
+  gameMessage("Vẫn còn phiên đang mở.");
+  return;
+ }
+ const roundId=String(Date.now());
+ try{
+  $("openRound").disabled=true;
+  await setDoc(doc(db,"gameRooms","taixiu"),{
+   roundId,
+   status:"open",
+   duration:20,
+   endsAt:Date.now()+20000,
+   dice:null,
+   total:null,
+   result:null,
+   openedBy:adminUser.uid,
+   createdAt:serverTimestamp()
+  });
+  gameMessage("Đã mở phiên "+roundId+".");
+ }catch(error){
+  $("openRound").disabled=false;
+  gameMessage("Không mở được phiên: "+error.message);
+ }
+};
+
+// ĐÓNG PHIÊN VÀ CÔNG BỐ
+$("finishRound").onclick=async()=>{
+ if(!adminUser||!currentRoom||currentRoom.status!=="open")return;
+
+ if(Date.now()<Number(currentRoom.endsAt)){
+  gameMessage("Chưa hết thời gian cược.");
+  return;
+ }
+ if(!confirm("Đóng cược và công bố kết quả phiên này?"))return;
+
+ const dice=[
+  Math.floor(Math.random()*6)+1,
+  Math.floor(Math.random()*6)+1,
+  Math.floor(Math.random()*6)+1
+ ];
+ const total=dice.reduce((a,b)=>a+b,0);
+ const result=total>=11?"tai":"xiu";
+ const roundId=String(currentRoom.roundId);
+
+ try{
+  $("finishRound").disabled=true;
+
+  await setDoc(doc(db,"gameRooms","taixiu","rounds",roundId),{
+   roundId,dice,total,result,
+   createdAt:serverTimestamp(),
+   publishedBy:adminUser.uid
+  });
+
+  await setDoc(doc(db,"gameRooms","taixiu"),{
+   status:"closed",
+   dice,total,result,
+   closedAt:serverTimestamp()
+  },{merge:true});
+
+  gameMessage("Đã công bố: "+dice.join(" - ")+" = "+total+" — "+result.toUpperCase());
+ }catch(error){
+  gameMessage("Lỗi công bố kết quả: "+error.message);
+  $("finishRound").disabled=false;
+ }
+};
 </script>
 </body>
 </html>
