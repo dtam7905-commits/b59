@@ -24,6 +24,11 @@ import {
   runTransaction
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
+import {
+  getFunctions,
+  httpsCallable
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-functions.js";
+
 const firebaseConfig = {
   apiKey: "AIzaSyDFmvIqN8-3DPIL2vZ60TOhaSXl9RpfPYw",
   authDomain: "b59club.firebaseapp.com",
@@ -38,6 +43,10 @@ const app = initializeApp(firebaseConfig);
 
 export const auth = getAuth(app);
 export const db = getFirestore(app);
+
+// Cloud Functions đặt cùng region với máy chủ sẽ triển khai.
+export const functions = getFunctions(app, "asia-southeast1");
+export const callFunction = httpsCallable;
 
 export {
   createUserWithEmailAndPassword,
