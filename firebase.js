@@ -13,6 +13,7 @@ import {
   getFirestore,
   doc,
   getDoc,
+  getDocs,
   setDoc,
   collection,
   addDoc,
@@ -44,10 +45,10 @@ const firebaseConfig = {
 // Khởi tạo Firebase
 const app = initializeApp(firebaseConfig);
 
-// Firebase Authentication
+// Authentication
 export const auth = getAuth(app);
 
-// Firestore Database
+// Firestore
 export const db = getFirestore(app);
 
 // Cloud Functions
@@ -63,6 +64,7 @@ export {
 
   doc,
   getDoc,
+  getDocs,
   setDoc,
   collection,
   addDoc,
