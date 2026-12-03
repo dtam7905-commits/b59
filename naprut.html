@@ -19,9 +19,9 @@ h2{color:#ffd36b;margin:0 0 14px}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:15px}
 .tabs button,.btn{padding:13px;border:1px solid #c18a3d;border-radius:9px;background:#671313;color:white;font-weight:bold}
 .tabs button.active{background:#d5a04c;color:#250d05}
-input,select,textarea{width:100%;padding:13px;margin:7px 0 13px;background:#160909;color:white;border:1px solid #80512b;border-radius:8px;font-size:15px}
+input,select{width:100%;padding:13px;margin:7px 0 13px;background:#160909;color:white;border:1px solid #80512b;border-radius:8px;font-size:15px}
 label{color:#e8c99f;font-size:13px}
-.btn{width:100%;background:linear-gradient(#c18a3d,#885018);color:#210d04;font-size:15px}
+.btn{width:100%;background:linear-gradient(#c18a3d,#885018);color:#210d04;font-size:15px;cursor:pointer}
 .option{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 15px}
 .option button{flex:1;min-width:90px;padding:12px;background:#321010;color:white;border:1px solid #85572d;border-radius:8px}
 .option button.active{background:#d5a04c;color:#200}
@@ -29,7 +29,6 @@ label{color:#e8c99f;font-size:13px}
 .item{padding:12px 0;border-bottom:1px solid #ffffff20;font-size:13px;line-height:1.8}
 .status{color:#ffd36b}
 small,.note{color:#bca89b;font-size:12px;line-height:1.6}
-.admin{border-color:#d4a044}
 </style>
 </head>
 <body>
@@ -42,21 +41,28 @@ small,.note{color:#bca89b;font-size:12px;line-height:1.6}
 <div class="card balance">
  <small>SỐ DƯ ĐIỂM HIỆN TẠI</small>
  <strong id="balance">0đ</strong>
- <small id="username">Chưa đăng nhập</small>
+ <small id="username">Đang kiểm tra đăng nhập...</small>
 </div>
 
+<div id="loginNotice" class="card hidden">
+ <h2>Chưa đăng nhập</h2>
+ <p>Bạn cần đăng nhập tài khoản Firebase trước khi sử dụng ví điểm.</p>
+ <a href="sanh.html">← Quay lại sảnh đăng nhập</a>
+</div>
+
+<div id="wallet" class="hidden">
 <div class="tabs">
- <button id="tabDeposit" class="active" onclick="showTab('deposit')">＋ NẠP ĐIỂM</button>
- <button id="tabWithdraw" onclick="showTab('withdraw')">－ RÚT ĐIỂM</button>
+ <button id="tabDeposit" class="active">＋ NẠP ĐIỂM</button>
+ <button id="tabWithdraw">－ RÚT ĐIỂM</button>
 </div>
 
 <section class="card" id="deposit">
 <h2>Nạp điểm</h2>
 <label>Chọn phương thức</label>
 <div class="option" id="methods">
- <button class="active" onclick="chooseMethod('Chuyển khoản ngân hàng',this)">Ngân hàng</button>
- <button onclick="chooseMethod('Quét QR mô phỏng',this)">Quét QR</button>
- <button onclick="chooseMethod('Thẻ cào mô phỏng',this)">Thẻ cào</button>
+ <button class="active" data-method="Chuyển khoản ngân hàng">Ngân hàng</button>
+ <button data-method="Quét QR mô phỏng">Quét QR</button>
+ <button data-method="Thẻ cào mô phỏng">Thẻ cào</button>
 </div>
 
 <label>Chọn ngân hàng</label>
@@ -73,287 +79,329 @@ small,.note{color:#bca89b;font-size:12px;line-height:1.6}
 
 <label>Số điểm muốn nạp</label>
 <div class="option" id="amounts">
- <button onclick="setAmount(10000,this)">10.000</button>
- <button onclick="setAmount(50000,this)">50.000</button>
- <button onclick="setAmount(100000,this)">100.000</button>
- <button onclick="setAmount(500000,this)">500.000</button>
+ <button data-amount="10000">10.000</button>
+ <button data-amount="50000">50.000</button>
+ <button data-amount="100000">100.000</button>
+ <button data-amount="500000">500.000</button>
 </div>
 <input type="number" id="depositAmount" placeholder="Nhập số điểm">
-
-<div id="methodInfo" class="note">
-Đây là yêu cầu nạp điểm mô phỏng. Không có giao dịch ngân hàng thật.
-</div>
-<button class="btn" onclick="createDeposit()">TẠO YÊU CẦU NẠP ĐIỂM</button>
+<div class="note">Yêu cầu nạp điểm mô phỏng, không xử lý thanh toán ngân hàng thật.</div>
+<button class="btn" id="depositBtn">TẠO YÊU CẦU NẠP ĐIỂM</button>
 </section>
 
 <section class="card hidden" id="withdraw">
 <h2>Tài khoản nhận điểm mô phỏng</h2>
 <label>Ngân hàng</label>
 <select id="withdrawBank">
- <option>Vietcombank</option><option>MB Bank</option>
- <option>Techcombank</option><option>BIDV</option>
- <option>VietinBank</option><option>ACB</option>
- <option>VPBank</option><option>TPBank</option>
+ <option>Vietcombank</option>
+ <option>MB Bank</option>
+ <option>Techcombank</option>
+ <option>BIDV</option>
+ <option>VietinBank</option>
+ <option>ACB</option>
+ <option>VPBank</option>
+ <option>TPBank</option>
 </select>
+
 <label>Tên chủ tài khoản</label>
 <input id="accountName" placeholder="Tên chủ tài khoản">
-<label>Số tài khoản</label>
-<input id="accountNumber" placeholder="Nhập số tài khoản">
-<button class="btn" onclick="saveAccount()">LƯU TÀI KHOẢN</button>
+
+<label>4 số cuối tài khoản demo</label>
+<input id="accountNumber" maxlength="4" placeholder="Nhập 4 số cuối">
+
+<button class="btn" id="saveAccountBtn">LƯU TÀI KHOẢN DEMO</button>
 
 <h2 style="margin-top:25px">Tạo yêu cầu rút điểm</h2>
 <label>Chọn tài khoản đã lưu</label>
 <select id="savedAccount"></select>
 <label>Số điểm muốn rút</label>
 <input type="number" id="withdrawAmount" placeholder="Nhập số điểm">
-<button class="btn" onclick="createWithdraw()">GỬI YÊU CẦU RÚT ĐIỂM</button>
+<button class="btn" id="withdrawBtn">GỬI YÊU CẦU RÚT ĐIỂM</button>
+<p class="note">Điểm chỉ bị trừ khi Admin duyệt yêu cầu. Đây không phải dịch vụ chuyển tiền thật.</p>
 </section>
 
 <section class="card">
 <h2>Lịch sử giao dịch</h2>
-<div id="history"><small>Chưa có giao dịch.</small></div>
+<div id="history"><small>Đang tải...</small></div>
 </section>
+</div>
 
 <p class="note" style="text-align:center">
-B59 CLUB - Bản thử nghiệm điểm ảo. Dữ liệu lưu trên trình duyệt hiện tại, không đồng bộ nhiều thiết bị. Không nhập thông tin ngân hàng thật vào bản demo.
+B59 CLUB - Bản thử nghiệm điểm ảo. Dữ liệu yêu cầu được lưu trên Firebase.
+Không nhập thông tin ngân hàng thật vào bản demo.
 </p>
 </div>
 
-<script>
-const K={
- balance:"b59_balance",
- accounts:"b59_accounts_v2",
- user:"b59_current_user",
- requests:"b59_wallet_requests",
- payout:"b59_demo_payout_accounts"
+<script type="module">
+import {
+  auth, db, onAuthStateChanged,
+  doc, getDoc, collection, addDoc,
+  query, where, onSnapshot, serverTimestamp
+} from "./firebase.js";
+
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+let currentBalance = 0;
+let selectedMethod = "Chuyển khoản ngân hàng";
+let savedAccounts = [];
+let stopHistory = null;
+
+function money(value){
+  return Number(value || 0).toLocaleString("vi-VN") + " điểm";
+}
+
+function showTab(name){
+  $("deposit").classList.toggle("hidden",name !== "deposit");
+  $("withdraw").classList.toggle("hidden",name !== "withdraw");
+  $("tabDeposit").classList.toggle("active",name === "deposit");
+  $("tabWithdraw").classList.toggle("active",name === "withdraw");
+}
+
+$("tabDeposit").onclick = () => showTab("deposit");
+$("tabWithdraw").onclick = () => showTab("withdraw");
+
+document.querySelectorAll("#methods button").forEach(button => {
+  button.onclick = () => {
+    selectedMethod = button.dataset.method;
+    document.querySelectorAll("#methods button")
+      .forEach(b => b.classList.remove("active"));
+    button.classList.add("active");
+  };
+});
+
+document.querySelectorAll("#amounts button").forEach(button => {
+  button.onclick = () => {
+    $("depositAmount").value = button.dataset.amount;
+    document.querySelectorAll("#amounts button")
+      .forEach(b => b.classList.remove("active"));
+    button.classList.add("active");
+  };
+});
+
+function getAmount(id){
+  const amount = Number($(id).value);
+  if(!Number.isSafeInteger(amount) || amount < 1000){
+    alert("Số điểm phải là số nguyên từ 1.000 trở lên.");
+    return null;
+  }
+  return amount;
+}
+
+function renderAccounts(){
+  const select = $("savedAccount");
+  select.innerHTML = "";
+
+  savedAccounts.forEach((account,index) => {
+    const option = document.createElement("option");
+    option.value = index;
+    option.textContent =
+      account.bank + " - " + account.name + " - ****" + account.last4;
+    select.appendChild(option);
+  });
+
+  if(!savedAccounts.length){
+    const option = document.createElement("option");
+    option.textContent = "Chưa có tài khoản demo";
+    option.value = "";
+    select.appendChild(option);
+  }
+}
+
+function loadSavedAccounts(){
+  try {
+    savedAccounts = JSON.parse(
+      localStorage.getItem("b59_demo_payout_" + currentUser.uid)
+    ) || [];
+  } catch {
+    savedAccounts = [];
+  }
+  renderAccounts();
+}
+
+$("saveAccountBtn").onclick = () => {
+  if(!currentUser) return;
+
+  const name = $("accountName").value.trim();
+  const last4 = $("accountNumber").value.trim();
+
+  if(!name || !/^[0-9]{4}$/.test(last4)){
+    alert("Nhập tên và đúng 4 số cuối tài khoản demo.");
+    return;
+  }
+
+  savedAccounts = [{
+    bank: $("withdrawBank").value,
+    name,
+    last4
+  }];
+
+  localStorage.setItem(
+    "b59_demo_payout_" + currentUser.uid,
+    JSON.stringify(savedAccounts)
+  );
+
+  renderAccounts();
+  alert("Đã lưu tài khoản demo trên thiết bị này.");
 };
 
-let method="Chuyển khoản ngân hàng";
-let balance=0;
-let user=localStorage.getItem(K.user);
-let requests=read(K.requests,[]);
-let payout=read(K.payout,[]);
-
-// Mã này chỉ để thử nghiệm giao diện, không phải bảo mật admin.
-const ADMIN_CODE="B59DEMO";
-
-function read(key,fallback){
- try{return JSON.parse(localStorage.getItem(key))||fallback}
- catch(e){return fallback}
-}
-function money(n){return Number(n).toLocaleString("vi-VN")+"đ"}
-function accounts(){return read(K.accounts,{})}
-
-function load(){
- user=localStorage.getItem(K.user);
- let db=accounts();
- if(user && db[user]){
-  balance=Number(db[user].balance||0);
-  document.getElementById("username").textContent="Tài khoản: "+user;
- }else{
-  user=null;
-  balance=0;
-  document.getElementById("username").textContent="Chưa đăng nhập";
- }
- document.getElementById("balance").textContent=money(balance);
- renderHistory();
- renderSavedAccounts();
-}
-function saveBalance(){
- localStorage.setItem(K.balance,String(balance));
- if(user){
-  let db=accounts();
-  if(db[user]){
-   db[user].balance=balance;
-   localStorage.setItem(K.accounts,JSON.stringify(db));
-  }
- }
- load();
-}
-function showTab(name){
- document.getElementById("deposit").classList.toggle("hidden",name!=="deposit");
- document.getElementById("withdraw").classList.toggle("hidden",name!=="withdraw");
- document.getElementById("tabDeposit").classList.toggle("active",name==="deposit");
- document.getElementById("tabWithdraw").classList.toggle("active",name==="withdraw");
-}
-function chooseMethod(name,button){
- method=name;
- document.querySelectorAll("#methods button").forEach(b=>b.classList.remove("active"));
- button.classList.add("active");
- document.getElementById("methodInfo").textContent=
- "Phương thức đã chọn: "+name+". Đây chỉ là mô phỏng, không xử lý thanh toán thật.";
-}
-function setAmount(n,button){
- document.getElementById("depositAmount").value=n;
- document.querySelectorAll("#amounts button").forEach(b=>b.classList.remove("active"));
- button.classList.add("active");
-}
-function saveRequests(){
- localStorage.setItem(K.requests,JSON.stringify(requests));
-}
-function createDeposit(){
- if(!user)return alert("Bạn cần đăng nhập tại sảnh!");
- let amount=Math.floor(Number(document.getElementById("depositAmount").value));
- if(!Number.isSafeInteger(amount)||amount<1000)return alert("Số điểm không hợp lệ!");
- requests.unshift({
-  id:Date.now(),user,type:"Nạp điểm demo",
-  amount,method,bank:document.getElementById("bank").value,
-  status:"Chờ duyệt",createdAt:new Date().toLocaleString("vi-VN")
- });
- saveRequests();
- renderHistory();
- alert("Đã tạo yêu cầu nạp điểm mô phỏng!");
-}
-function saveAccount(){
- if(!user)return alert("Bạn cần đăng nhập!");
- let name=document.getElementById("accountName").value.trim();
- let number=document.getElementById("accountNumber").value.trim();
- if(!name||!number)return alert("Hãy nhập đầy đủ thông tin!");
- payout=read(K.payout,[]);
- payout=payout.filter(x=>x.user!==user);
- payout.push({
-  user,bank:document.getElementById("withdrawBank").value,
-  name,number:"DEMO-"+number.slice(-4)
- });
- localStorage.setItem(K.payout,JSON.stringify(payout));
- renderSavedAccounts();
- alert("Đã lưu tài khoản demo.");
-}
-function renderSavedAccounts(){
- let select=document.getElementById("savedAccount");
- select.innerHTML="";
- let list=payout.filter(x=>x.user===user);
- list.forEach((x,i)=>{
-  let option=document.createElement("option");
-  option.value=i;
-  option.textContent=x.bank+" - "+x.name+" - "+x.number;
-  select.appendChild(option);
- });
- if(!list.length){
-  let option=document.createElement("option");
-  option.textContent="Chưa có tài khoản";
-  select.appendChild(option);
- }
-}
-function createWithdraw(){
- if(!user)return alert("Bạn cần đăng nhập!");
- let list=payout.filter(x=>x.user===user);
- if(!list.length)return alert("Hãy lưu tài khoản demo trước!");
- let amount=Math.floor(Number(document.getElementById("withdrawAmount").value));
- if(!Number.isSafeInteger(amount)||amount<1000)return alert("Số điểm không hợp lệ!");
- if(amount>balance)return alert("Số dư không đủ!");
- balance-=amount;
- saveBalance();
- requests.unshift({
-  id:Date.now(),user,type:"Rút điểm demo",amount,
-  account:list[Number(document.getElementById("savedAccount").value)]||list[0],
-  status:"Chờ duyệt",createdAt:new Date().toLocaleString("vi-VN")
- });
- saveRequests();
- renderHistory();
- alert("Đã gửi yêu cầu rút điểm. Điểm được tạm giữ chờ duyệt.");
-}
-function renderHistory(){
- let box=document.getElementById("history");
- box.innerHTML="";
- let list=requests.filter(x=>x.user===user);
- if(!list.length){box.innerHTML="<small>Chưa có giao dịch.</small>";return}
- list.forEach(x=>{
-  let div=document.createElement("div");
-  div.className="item";
-  div.textContent=x.type+" · "+money(x.amount)+" · "+x.status+" · "+x.createdAt;
-  box.appendChild(div);
- });
-}
-function openAdmin(){
- if(document.getElementById("adminPassword").value!==ADMIN_CODE){
-  alert("Mã demo không đúng.");
-  return;
- }
- document.getElementById("adminPanel").classList.remove("hidden");
- renderAdmin();
-}
-function renderAdmin(){
- let box=document.getElementById("requests");
- box.innerHTML="";
- if(!requests.length){box.textContent="Chưa có yêu cầu.";return}
- requests.forEach((x,index)=>{
-  let div=document.createElement("div");
-  div.className="item";
-  let info=document.createElement("div");
-  info.textContent="Người chơi: "+x.user+" | "+x.type+" | "+money(x.amount)+" | "+x.status;
-  div.appendChild(info);
-
-  if(x.account){
-   let detail=document.createElement("small");
-   detail.textContent="Tài khoản demo: "+x.account.bank+" - "+x.account.name+" - "+x.account.number;
-   div.appendChild(detail);
+async function createRequest(data){
+  if(!currentUser) {
+    alert("Bạn cần đăng nhập Firebase.");
+    return;
   }
 
-  if(x.status==="Chờ duyệt"){
-   let approve=document.createElement("button");
-   approve.className="btn";
-   approve.textContent="DUYỆT DEMO";
-   approve.onclick=()=>approveRequest(index);
-   let reject=document.createElement("button");
-   reject.className="btn";
-   reject.style.marginTop="7px";
-   reject.style.background="#5b1919";
-   reject.style.color="white";
-   reject.textContent="TỪ CHỐI";
-   reject.onclick=()=>rejectRequest(index);
-   div.append(approve,reject);
+  try {
+    await addDoc(collection(db,"walletRequests"), {
+      uid: currentUser.uid,
+      email: currentUser.email || "",
+      ...data,
+      status: "pending",
+      createdAt: serverTimestamp()
+    });
+
+    alert("Đã gửi yêu cầu thành công. Admin có thể nhận yêu cầu ngay bây giờ.");
+  } catch(error) {
+    console.error(error);
+    alert("Không gửi được yêu cầu: " + error.message);
   }
-  box.appendChild(div);
- });
 }
-function approveRequest(index){
- let x=requests[index];
- if(!x||x.status!=="Chờ duyệt")return;
- if(x.type==="Nạp điểm demo"){
-  let db=accounts();
-  if(!db[x.user])return alert("Không tìm thấy tài khoản người chơi.");
-  db[x.user].balance=Number(db[x.user].balance||0)+x.amount;
-  localStorage.setItem(K.accounts,JSON.stringify(db));
-  if(x.user===user){
-   balance=db[x.user].balance;
-   saveBalance();
+
+$("depositBtn").onclick = async () => {
+  const amount = getAmount("depositAmount");
+  if(amount === null) return;
+
+  await createRequest({
+    type: "deposit",
+    amount,
+    method: selectedMethod,
+    bank: $("bank").value
+  });
+};
+
+$("withdrawBtn").onclick = async () => {
+  const amount = getAmount("withdrawAmount");
+  if(amount === null) return;
+
+  if(amount > currentBalance){
+    alert("Số dư điểm không đủ.");
+    return;
   }
- }else{
-  // Rút điểm đã bị trừ khi gửi yêu cầu.
-  // Duyệt ở đây chỉ thay đổi trạng thái mô phỏng.
- }
- x.status="Đã duyệt demo";
- saveRequests();
- renderAdmin();
- renderHistory();
-}
-function rejectRequest(index){
- let x=requests[index];
- if(!x||x.status!=="Chờ duyệt")return;
- if(x.type==="Rút điểm demo"){
-  let db=accounts();
-  if(db[x.user]){
-   db[x.user].balance=Number(db[x.user].balance||0)+x.amount;
-   localStorage.setItem(K.accounts,JSON.stringify(db));
-   if(x.user===user){
-    balance=db[x.user].balance;
-    saveBalance();
-   }
+
+  const account = savedAccounts[Number($("savedAccount").value)];
+  if(!account){
+    alert("Bạn cần lưu tài khoản demo trước.");
+    return;
   }
- }
- x.status="Đã từ chối";
- saveRequests();
- renderAdmin();
- renderHistory();
+
+  await createRequest({
+    type: "withdraw",
+    amount,
+    account: {
+      bank: account.bank,
+      name: account.name,
+      last4: account.last4
+    }
+  });
+};
+
+function listenHistory(user){
+  if(stopHistory) stopHistory();
+
+  const q = query(
+    collection(db,"walletRequests"),
+    where("uid","==",user.uid)
+  );
+
+  stopHistory = onSnapshot(q, snapshot => {
+    const box = $("history");
+    box.innerHTML = "";
+
+    if(snapshot.empty){
+      box.innerHTML = "<small>Chưa có giao dịch.</small>";
+      return;
+    }
+
+    const records = [];
+    snapshot.forEach(item => records.push(item.data()));
+
+    records.sort((a,b) => {
+      const ta = a.createdAt?.seconds || 0;
+      const tb = b.createdAt?.seconds || 0;
+      return tb - ta;
+    });
+
+    records.forEach(data => {
+      const div = document.createElement("div");
+      div.className = "item";
+
+      const type = data.type === "deposit" ? "Nạp điểm" : "Rút điểm";
+      const status = {
+        pending: "Chờ duyệt",
+        approved: "Đã duyệt",
+        rejected: "Đã từ chối"
+      }[data.status] || data.status;
+
+      const time = data.createdAt?.toDate
+        ? data.createdAt.toDate().toLocaleString("vi-VN")
+        : "Vừa gửi";
+
+      div.textContent =
+        type + " · " + money(data.amount) +
+        " · " + status + " · " + time;
+
+      box.appendChild(div);
+    });
+  }, error => {
+    $("history").textContent = "Lỗi tải lịch sử: " + error.message;
+  });
 }
-window.addEventListener("storage",e=>{
- if([K.balance,K.accounts,K.user,K.requests].includes(e.key)){
-  requests=read(K.requests,[]);
-  load();
- }
+
+async function loadUser(user){
+  currentUser = user;
+
+  $("loginNotice").classList.add("hidden");
+  $("wallet").classList.remove("hidden");
+  $("username").textContent = "Tài khoản: " + (user.email || user.uid);
+
+  try {
+    const userDoc = await getDoc(doc(db,"users",user.uid));
+
+    if(!userDoc.exists()){
+      $("balance").textContent = "Chưa có hồ sơ";
+      alert("Tài khoản Firebase chưa có hồ sơ trong Firestore. Cần kết nối trang đăng ký/đăng nhập trước.");
+      return;
+    }
+
+    currentBalance = Number(userDoc.data().balance || 0);
+    $("balance").textContent = money(currentBalance);
+
+    loadSavedAccounts();
+    listenHistory(user);
+
+  } catch(error) {
+    console.error(error);
+    alert("Không đọc được tài khoản: " + error.message);
+  }
+}
+
+onAuthStateChanged(auth, user => {
+  if(stopHistory){
+    stopHistory();
+    stopHistory = null;
+  }
+
+  if(!user){
+    currentUser = null;
+    $("wallet").classList.add("hidden");
+    $("loginNotice").classList.remove("hidden");
+    $("username").textContent = "Chưa đăng nhập Firebase";
+    $("balance").textContent = "0 điểm";
+    return;
+  }
+
+  loadUser(user);
 });
-load();
 </script>
 </body>
 </html>
