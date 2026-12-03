@@ -11,7 +11,7 @@ body{margin:0;background:#090d16;color:#fff;font-family:Arial,sans-serif;padding
 .wrap{max-width:1100px;margin:auto}
 h1{color:#ffd36a;text-align:center}
 .card{background:#151c2b;border:1px solid #343d50;border-radius:13px;padding:16px;margin:14px 0}
-input{width:100%;padding:13px;margin:7px 0;background:#080e19;color:white;border:1px solid #46516a;border-radius:8px}
+input,select{width:100%;padding:13px;margin:7px 0;background:#080e19;color:white;border:1px solid #46516a;border-radius:8px}
 button{padding:10px 14px;border:0;border-radius:7px;background:#d9a832;color:#17100a;font-weight:bold;cursor:pointer;margin:3px}
 button.red{background:#b93636;color:white}
 button.gray{background:#46516a;color:white}
@@ -25,12 +25,22 @@ th{color:#ffd36a}
 .statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .stat{background:#080e19;padding:13px;border-radius:9px;border:1px solid #343d50}
 .stat b{display:block;color:#ffd36a;font-size:22px;margin-top:5px}
-.dice{font-size:35px;text-align:center;padding:10px}
-@media(max-width:600px){body{padding:8px}.statgrid{grid-template-columns:1fr}}
+.dice{font-size:40px;text-align:center;padding:15px}
+.dice-select{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.dice-select label{text-align:center;color:#ffd36a}
+.dice-select select{text-align:center;font-size:20px;font-weight:bold}
+.result{font-size:24px;color:#ffd36a;text-align:center;margin:15px}
+.jackpot{border:1px solid #bd8b26;background:#211a0b}
+@media(max-width:600px){
+ body{padding:8px}
+ .statgrid{grid-template-columns:1fr}
+ .dice-select{gap:5px}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
+
 <h1>👑 B59 CLUB ADMIN</h1>
 
 <div class="card" id="loginBox">
@@ -49,52 +59,124 @@ th{color:#ffd36a}
 <button class="red" id="logoutBtn">Đăng xuất</button>
 </div>
 
+<!-- ĐIỀU KHIỂN TÀI XỈU -->
 <div class="card">
 <h3>🎲 ĐIỀU KHIỂN TÀI XỈU</h3>
+
 <div class="statgrid">
- <div class="stat">Mã phiên<b id="roundId">---</b></div>
- <div class="stat">Trạng thái<b id="gameStatus">Chưa mở</b></div>
- <div class="stat">Thời gian còn lại<b id="gameTimer">--</b></div>
+<div class="stat">Mã phiên<b id="roundId">---</b></div>
+<div class="stat">Trạng thái<b id="gameStatus">Chưa mở</b></div>
+<div class="stat">Thời gian<b id="gameTimer">--</b></div>
 </div>
 
 <div class="dice" id="diceResult">⚀　⚁　⚂</div>
-<p class="status" id="gameMessage">Chưa có phiên Tài Xỉu.</p>
 
-<button id="openRound">▶ MỞ PHIÊN 20 GIÂY</button>
-<button class="red" id="finishRound" disabled>🎲 ĐÓNG CƯỢC & CÔNG BỐ</button>
+<p class="status" id="gameMessage">Đang chờ phiên mới.</p>
+
+<button id="openRound">▶ MỞ PHIÊN 30 GIÂY</button>
+
+<hr style="border-color:#343d50;margin:20px 0">
+
+<h3>🎯 CHỌN KẾT QUẢ XÚC XẮC</h3>
+
+<div class="dice-select">
+<label>
+Viên 1
+<select id="dice1">
+<option value="1">1 ⚀</option>
+<option value="2">2 ⚁</option>
+<option value="3">3 ⚂</option>
+<option value="4">4 ⚃</option>
+<option value="5">5 ⚄</option>
+<option value="6">6 ⚅</option>
+</select>
+</label>
+
+<label>
+Viên 2
+<select id="dice2">
+<option value="1">1 ⚀</option>
+<option value="2">2 ⚁</option>
+<option value="3">3 ⚂</option>
+<option value="4">4 ⚃</option>
+<option value="5">5 ⚄</option>
+<option value="6">6 ⚅</option>
+</select>
+</label>
+
+<label>
+Viên 3
+<select id="dice3">
+<option value="1">1 ⚀</option>
+<option value="2">2 ⚁</option>
+<option value="3">3 ⚂</option>
+<option value="4">4 ⚃</option>
+<option value="5">5 ⚄</option>
+<option value="6">6 ⚅</option>
+</select>
+</label>
+</div>
+
+<div class="result" id="previewResult">
+Tổng: 3 - XỈU
+</div>
+
+<button id="previewBtn" class="gray">XEM KẾT QUẢ</button>
+<button id="finishRound" class="red" disabled>
+🎲 ĐÓNG CƯỢC & CÔNG BỐ
+</button>
+
 <p class="status">
-Chỉ Admin được điều khiển phiên. Kết quả được lưu trên Firestore và các thiết bị có thể cùng xem.
+Thời gian cược: 30 giây. Admin chọn kết quả sau khi hết giờ.
 </p>
 </div>
 
+<!-- JACKPOT -->
+<div class="card jackpot">
+<h3>💰 JACKPOT B59 CLUB</h3>
+<p>Trạng thái: <b id="jackpotStatus">Chưa kích hoạt</b></p>
+<button id="jackpotBtn">🎉 KÍCH HOẠT JACKPOT</button>
+<div id="jackpotMessage" class="status"></div>
+</div>
+
+<!-- CƯỢC -->
 <div class="card">
 <h3>📋 CƯỢC TRONG PHIÊN HIỆN TẠI</h3>
 <div class="tablebox">
 <table>
 <thead>
-<tr><th>Email</th><th>UID</th><th>Lựa chọn</th><th>Điểm cược</th></tr>
+<tr>
+<th>Email</th><th>UID</th><th>Lựa chọn</th><th>Điểm cược</th>
+</tr>
 </thead>
 <tbody id="betsTable"></tbody>
 </table>
 </div>
 </div>
 
+<!-- NGƯỜI CHƠI -->
 <div class="card">
-<h3>👥 Danh sách người chơi</h3>
+<h3>👥 DANH SÁCH NGƯỜI CHƠI</h3>
 <div class="tablebox">
 <table>
-<thead><tr><th>Email</th><th>Số dư</th><th>UID</th></tr></thead>
+<thead>
+<tr><th>Email</th><th>Số dư</th><th>UID</th></tr>
+</thead>
 <tbody id="usersTable"></tbody>
 </table>
 </div>
 </div>
 
+<!-- NẠP RÚT -->
 <div class="card">
-<h3>💰 Yêu cầu nạp / rút</h3>
+<h3>💰 YÊU CẦU NẠP / RÚT</h3>
 <div class="tablebox">
 <table>
 <thead>
-<tr><th>Email</th><th>Loại</th><th>Số điểm</th><th>Trạng thái</th><th>Thao tác</th></tr>
+<tr>
+<th>Email</th><th>Loại</th><th>Số điểm</th>
+<th>Trạng thái</th><th>Thao tác</th>
+</tr>
 </thead>
 <tbody id="requestsTable"></tbody>
 </table>
@@ -121,17 +203,24 @@ let stopRoom=null;
 let stopBets=null;
 let currentRoom=null;
 let timer=null;
+let nextRoundTimer=null;
 let adminUser=null;
+let autoStartBusy=false;
 
-function message(text){$("message").textContent=text;}
-function gameMessage(text){$("gameMessage").textContent=text;}
+const DURATION=30;
+const symbols=["","⚀","⚁","⚂","⚃","⚄","⚅"];
+
+function message(t){$("message").textContent=t;}
+function gameMessage(t){$("gameMessage").textContent=t;}
 
 function stopListeners(){
  [stopUsers,stopRequests,stopRoom,stopBets].forEach(fn=>{
-  if(fn) fn();
+  if(fn)fn();
  });
  stopUsers=stopRequests=stopRoom=stopBets=null;
- if(timer) clearInterval(timer);
+
+ if(timer)clearInterval(timer);
+ if(nextRoundTimer)clearTimeout(nextRoundTimer);
 }
 
 $("loginBtn").onclick=async()=>{
@@ -140,8 +229,8 @@ $("loginBtn").onclick=async()=>{
   await signInWithEmailAndPassword(
    auth,$("email").value.trim(),$("password").value
   );
- }catch(error){
-  $("loginMsg").textContent="Lỗi đăng nhập: "+error.message;
+ }catch(e){
+  $("loginMsg").textContent="Lỗi: "+e.message;
  }
 };
 
@@ -150,19 +239,24 @@ $("logoutBtn").onclick=()=>signOut(auth);
 onAuthStateChanged(auth,async user=>{
  stopListeners();
  adminUser=null;
+ currentRoom=null;
+
  $("loginBox").classList.remove("hidden");
  $("adminPanel").classList.add("hidden");
+
  if(!user)return;
 
  try{
-  const adminDoc=await getDoc(doc(db,"admins",user.uid));
-  if(!adminDoc.exists()){
-   $("loginMsg").textContent="Tài khoản này không có quyền Admin.";
+  const a=await getDoc(doc(db,"admins",user.uid));
+
+  if(!a.exists()){
+   $("loginMsg").textContent="Không có quyền Admin.";
    await signOut(auth);
    return;
   }
 
   adminUser=user;
+
   $("loginBox").classList.add("hidden");
   $("adminPanel").classList.remove("hidden");
   $("adminEmail").textContent=user.email||user.uid;
@@ -170,119 +264,136 @@ onAuthStateChanged(auth,async user=>{
   loadUsers();
   loadRequests();
   listenRoom();
- }catch(error){
-  $("loginMsg").textContent="Không kiểm tra được quyền Admin: "+error.message;
+
+ }catch(e){
+  $("loginMsg").textContent=e.message;
  }
 });
 
+// NGƯỜI CHƠI
 function loadUsers(){
- stopUsers=onSnapshot(collection(db,"users"),snapshot=>{
+ stopUsers=onSnapshot(collection(db,"users"),snap=>{
   $("usersTable").innerHTML="";
-  snapshot.forEach(item=>{
-   const data=item.data();
+
+  snap.forEach(item=>{
+   const d=item.data();
    const tr=document.createElement("tr");
+
    [
-    data.email||"(không có email)",
-    Number(data.balance||0).toLocaleString("vi-VN"),
+    d.email||"(không có email)",
+    Number(d.balance||0).toLocaleString("vi-VN"),
     item.id
-   ].forEach(value=>{
+   ].forEach(v=>{
     const td=document.createElement("td");
-    td.textContent=value;
+    td.textContent=v;
     tr.appendChild(td);
    });
+
    $("usersTable").appendChild(tr);
   });
- },error=>message("Lỗi tải người chơi: "+error.message));
+ },e=>message(e.message));
 }
 
+// NẠP RÚT
 function loadRequests(){
- stopRequests=onSnapshot(collection(db,"walletRequests"),snapshot=>{
+ stopRequests=onSnapshot(collection(db,"walletRequests"),snap=>{
   $("requestsTable").innerHTML="";
-  snapshot.forEach(item=>{
-   const data=item.data();
+
+  snap.forEach(item=>{
+   const d=item.data();
    const tr=document.createElement("tr");
+
    [
-    data.email||data.uid||"",
-    data.type==="deposit"?"Nạp điểm":"Rút điểm",
-    Number(data.amount||0).toLocaleString("vi-VN"),
-    data.status||""
-   ].forEach(value=>{
+    d.email||d.uid||"",
+    d.type==="deposit"?"Nạp điểm":"Rút điểm",
+    Number(d.amount||0).toLocaleString("vi-VN"),
+    d.status||""
+   ].forEach(v=>{
     const td=document.createElement("td");
-    td.textContent=value;
+    td.textContent=v;
     tr.appendChild(td);
    });
 
    const action=document.createElement("td");
-   if(data.status==="pending"){
-    const approve=document.createElement("button");
-    approve.textContent="Duyệt";
-    approve.onclick=()=>processRequest(item.id,true);
 
-    const reject=document.createElement("button");
-    reject.textContent="Từ chối";
-    reject.className="red";
-    reject.onclick=()=>processRequest(item.id,false);
+   if(d.status==="pending"){
+    const yes=document.createElement("button");
+    yes.textContent="Duyệt";
+    yes.onclick=()=>processRequest(item.id,true);
 
-    action.append(approve,reject);
+    const no=document.createElement("button");
+    no.textContent="Từ chối";
+    no.className="red";
+    no.onclick=()=>processRequest(item.id,false);
+
+    action.append(yes,no);
    }else{
     action.textContent="Đã xử lý";
    }
+
    tr.appendChild(action);
    $("requestsTable").appendChild(tr);
   });
- },error=>message("Lỗi tải yêu cầu: "+error.message));
+ },e=>message(e.message));
 }
 
-async function processRequest(requestId,approve){
- if(!confirm(approve?"Xác nhận duyệt yêu cầu?":"Xác nhận từ chối yêu cầu?"))return;
+async function processRequest(id,approve){
+ if(!confirm(approve?"Duyệt yêu cầu này?":"Từ chối yêu cầu này?"))return;
+
  try{
-  await runTransaction(db,async transaction=>{
-   const requestRef=doc(db,"walletRequests",requestId);
-   const requestSnap=await transaction.get(requestRef);
-   if(!requestSnap.exists())throw new Error("Yêu cầu không tồn tại.");
+  await runTransaction(db,async tx=>{
+   const rr=doc(db,"walletRequests",id);
+   const rs=await tx.get(rr);
 
-   const request=requestSnap.data();
-   if(request.status!=="pending")throw new Error("Yêu cầu đã được xử lý.");
+   if(!rs.exists())throw Error("Yêu cầu không tồn tại.");
 
-   const userRef=doc(db,"users",request.uid);
-   const userSnap=await transaction.get(userRef);
-   if(!userSnap.exists())throw new Error("Không tìm thấy người chơi.");
+   const r=rs.data();
+   if(r.status!=="pending")throw Error("Yêu cầu đã xử lý.");
 
-   const amount=Number(request.amount);
+   const ur=doc(db,"users",r.uid);
+   const us=await tx.get(ur);
+
+   if(!us.exists())throw Error("Không tìm thấy người chơi.");
+
+   const amount=Number(r.amount);
    if(!Number.isSafeInteger(amount)||amount<=0)
-    throw new Error("Số điểm không hợp lệ.");
+    throw Error("Số điểm không hợp lệ.");
 
-   const balance=Number(userSnap.data().balance||0);
+   let balance=Number(us.data().balance||0);
 
    if(approve){
-    let newBalance=balance;
-    if(request.type==="deposit")newBalance=balance+amount;
-    else if(request.type==="withdraw"){
-     if(balance<amount)throw new Error("Người chơi không đủ số dư.");
-     newBalance=balance-amount;
-    }else throw new Error("Loại yêu cầu không hợp lệ.");
+    if(r.type==="deposit")balance+=amount;
+    else if(r.type==="withdraw"){
+     if(balance<amount)throw Error("Không đủ số dư.");
+     balance-=amount;
+    }else throw Error("Loại yêu cầu không hợp lệ.");
 
-    transaction.update(userRef,{balance:newBalance});
+    tx.update(ur,{balance});
    }
 
-   transaction.update(requestRef,{
+   tx.update(rr,{
     status:approve?"approved":"rejected",
     processedAt:new Date().toISOString()
    });
   });
-  message(approve?"Đã duyệt yêu cầu.":"Đã từ chối yêu cầu.");
- }catch(error){
-  message("Không xử lý được: "+error.message);
+
+  message("Đã xử lý yêu cầu.");
+ }catch(e){
+  message("Lỗi: "+e.message);
  }
 }
 
-// LẮNG NGHE PHÒNG CHUNG
+// PHÒNG TÀI XỈU
 function listenRoom(){
  stopRoom=onSnapshot(doc(db,"gameRooms","taixiu"),snap=>{
   currentRoom=snap.exists()?snap.data():null;
   renderRoom();
   listenBets();
- },error=>gameMessage("Lỗi đọc phòng: "+error.message));
+
+  if(adminUser && (!currentRoom || currentRoom.status==="closed")){
+   scheduleNextRound();
+  }
+ },e=>gameMessage(e.message));
 }
 
 function renderRoom(){
@@ -290,38 +401,53 @@ function renderRoom(){
   $("roundId").textContent="---";
   $("gameStatus").textContent="Chưa mở";
   $("gameTimer").textContent="--";
-  $("diceResult").textContent="⚀　⚁　⚂";
   $("openRound").disabled=false;
   $("finishRound").disabled=true;
   return;
  }
 
  const r=currentRoom;
+
  $("roundId").textContent=r.roundId||"---";
- $("gameStatus").textContent=r.status||"---";
- $("diceResult").textContent=Array.isArray(r.dice)
-  ?r.dice.map(v=>["","⚀","⚁","⚂","⚃","⚄","⚅"][v]).join("　")
-  :"⚀　⚁　⚂";
+ $("gameStatus").textContent=
+  r.status==="open"?"ĐANG MỞ":
+  r.status==="closed"?"ĐÃ ĐÓNG":r.status;
+
+ if(Array.isArray(r.dice)){
+  $("diceResult").textContent=r.dice.map(v=>symbols[v]).join("　");
+  if(r.total!=null){
+   $("previewResult").textContent=
+    "Tổng: "+r.total+" - "+(r.result||"").toUpperCase();
+  }
+ }
 
  $("openRound").disabled=r.status==="open";
  $("finishRound").disabled=r.status!=="open";
 
  if(timer)clearInterval(timer);
- const updateTimer=()=>{
+
+ const update=()=>{
   if(!currentRoom||currentRoom.status!=="open"){
    $("gameTimer").textContent="--";
    return;
   }
-  const left=Math.max(0,Math.ceil((Number(currentRoom.endsAt)-Date.now())/1000));
+
+  const left=Math.max(0,Math.ceil(
+   (Number(currentRoom.endsAt)-Date.now())/1000
+  ));
+
   $("gameTimer").textContent=left+" giây";
   $("finishRound").disabled=left>0;
  };
- updateTimer();
- timer=setInterval(updateTimer,250);
+
+ update();
+ timer=setInterval(update,250);
 }
 
+// CƯỢC HIỆN TẠI
 function listenBets(){
  if(stopBets)stopBets();
+
  $("betsTable").innerHTML="";
  if(!currentRoom?.roundId)return;
 
@@ -330,9 +456,10 @@ function listenBets(){
   where("roundId","==",String(currentRoom.roundId))
  );
 
- stopBets=onSnapshot(q,snapshot=>{
+ stopBets=onSnapshot(q,snap=>{
   $("betsTable").innerHTML="";
-  if(snapshot.empty){
+
+  if(snap.empty){
    const tr=document.createElement("tr");
    const td=document.createElement("td");
    td.colSpan=4;
@@ -342,92 +469,190 @@ function listenBets(){
    return;
   }
 
-  snapshot.forEach(item=>{
+  snap.forEach(item=>{
    const x=item.data();
    const tr=document.createElement("tr");
+
    [
     x.email||"",
     x.uid||"",
     x.choice==="tai"?"TÀI":"XỈU",
     Number(x.amount||0).toLocaleString("vi-VN")
-   ].forEach(value=>{
+   ].forEach(v=>{
     const td=document.createElement("td");
-    td.textContent=value;
+    td.textContent=v;
     tr.appendChild(td);
    });
+
    $("betsTable").appendChild(tr);
   });
- },error=>gameMessage("Lỗi tải cược: "+error.message));
+ },e=>gameMessage(e.message));
 }
 
-// MỞ PHIÊN MỚI
-$("openRound").onclick=async()=>{
- if(!adminUser)return;
- if(currentRoom?.status==="open"){
-  gameMessage("Vẫn còn phiên đang mở.");
-  return;
- }
- const roundId=String(Date.now());
+// MỞ PHIÊN 30 GIÂY
+async function openNewRound(){
+ if(!adminUser||autoStartBusy)return;
+ if(currentRoom?.status==="open")return;
+
+ autoStartBusy=true;
+ $("openRound").disabled=true;
+
  try{
-  $("openRound").disabled=true;
+  const roundId=String(Date.now());
+
   await setDoc(doc(db,"gameRooms","taixiu"),{
    roundId,
    status:"open",
-   duration:20,
-   endsAt:Date.now()+20000,
+   duration:DURATION,
+   endsAt:Date.now()+DURATION*1000,
    dice:null,
    total:null,
    result:null,
    openedBy:adminUser.uid,
    createdAt:serverTimestamp()
   });
-  gameMessage("Đã mở phiên "+roundId+".");
- }catch(error){
-  $("openRound").disabled=false;
-  gameMessage("Không mở được phiên: "+error.message);
- }
-};
 
-// ĐÓNG PHIÊN VÀ CÔNG BỐ
+  gameMessage("Đã mở phiên "+roundId+".");
+ }catch(e){
+  gameMessage("Lỗi mở phiên: "+e.message);
+  $("openRound").disabled=false;
+ }finally{
+  autoStartBusy=false;
+ }
+}
+
+$("openRound").onclick=openNewRound;
+
+// TỰ MỞ PHIÊN TIẾP THEO
+function scheduleNextRound(){
+ if(!adminUser||autoStartBusy)return;
+ if(currentRoom?.status==="open")return;
+ if(nextRoundTimer)return;
+
+ nextRoundTimer=setTimeout(async()=>{
+  nextRoundTimer=null;
+  await openNewRound();
+ },3000);
+}
+
+// XEM KẾT QUẢ
+function getSelectedDice(){
+ return [
+  Number($("dice1").value),
+  Number($("dice2").value),
+  Number($("dice3").value)
+ ];
+}
+
+function preview(){
+ const dice=getSelectedDice();
+ const total=dice.reduce((a,b)=>a+b,0);
+ const result=total>=11?"tai":"xiu";
+
+ $("previewResult").textContent=
+  "Tổng: "+total+" - "+result.toUpperCase();
+
+ $("diceResult").textContent=
+  dice.map(v=>symbols[v]).join("　");
+}
+
+$("previewBtn").onclick=preview;
+["dice1","dice2","dice3"].forEach(id=>{
+ $(id).onchange=preview;
+});
+
+// CÔNG BỐ KẾT QUẢ
 $("finishRound").onclick=async()=>{
  if(!adminUser||!currentRoom||currentRoom.status!=="open")return;
 
  if(Date.now()<Number(currentRoom.endsAt)){
-  gameMessage("Chưa hết thời gian cược.");
+  gameMessage("Chưa hết 30 giây cược.");
   return;
  }
- if(!confirm("Đóng cược và công bố kết quả phiên này?"))return;
 
- const dice=[
-  Math.floor(Math.random()*6)+1,
-  Math.floor(Math.random()*6)+1,
-  Math.floor(Math.random()*6)+1
- ];
+ if(!confirm("Xác nhận đóng cược và công bố kết quả?"))return;
+
+ const dice=getSelectedDice();
  const total=dice.reduce((a,b)=>a+b,0);
  const result=total>=11?"tai":"xiu";
  const roundId=String(currentRoom.roundId);
 
- try{
-  $("finishRound").disabled=true;
+ $("finishRound").disabled=true;
 
-  await setDoc(doc(db,"gameRooms","taixiu","rounds",roundId),{
-   roundId,dice,total,result,
-   createdAt:serverTimestamp(),
-   publishedBy:adminUser.uid
+ try{
+  const roomRef=doc(db,"gameRooms","taixiu");
+  const historyRef=doc(db,"gameRooms","taixiu","rounds",roundId);
+
+  await runTransaction(db,async tx=>{
+   const roomSnap=await tx.get(roomRef);
+
+   if(!roomSnap.exists())throw Error("Không tìm thấy phiên.");
+   const room=roomSnap.data();
+
+   if(room.status!=="open" || String(room.roundId)!==roundId)
+    throw Error("Phiên đã thay đổi hoặc đã đóng.");
+
+   if(Date.now()<Number(room.endsAt))
+    throw Error("Phiên chưa hết giờ.");
+
+   const historySnap=await tx.get(historyRef);
+   if(historySnap.exists())throw Error("Phiên đã được công bố.");
+
+   const data={
+    roundId,dice,total,result,
+    createdAt:serverTimestamp(),
+    publishedBy:adminUser.uid
+   };
+
+   tx.set(historyRef,data);
+   tx.set(roomRef,{
+    status:"closed",
+    dice,total,result,
+    closedAt:serverTimestamp()
+   },{merge:true});
   });
 
-  await setDoc(doc(db,"gameRooms","taixiu"),{
-   status:"closed",
-   dice,total,result,
-   closedAt:serverTimestamp()
-  },{merge:true});
+  gameMessage(
+   "ĐÃ CÔNG BỐ: "+dice.join(" - ")+" = "+total+
+   " — "+result.toUpperCase()
+  );
 
-  gameMessage("Đã công bố: "+dice.join(" - ")+" = "+total+" — "+result.toUpperCase());
- }catch(error){
-  gameMessage("Lỗi công bố kết quả: "+error.message);
+  // Phiên kế tiếp tự mở sau 3 giây
+  scheduleNextRound();
+
+ }catch(e){
+  gameMessage("Lỗi công bố: "+e.message);
   $("finishRound").disabled=false;
  }
 };
+
+// JACKPOT
+$("jackpotBtn").onclick=async()=>{
+ if(!adminUser)return;
+
+ if(!confirm("Kích hoạt hiệu ứng Jackpot?"))return;
+
+ try{
+  await setDoc(doc(db,"gameRooms","taixiu"),{
+   jackpotActive:true,
+   jackpotAt:serverTimestamp(),
+   jackpotBy:adminUser.uid
+  },{merge:true});
+
+  await addDoc(collection(db,"jackpotHistory"),{
+   type:"manual",
+   status:"activated",
+   adminUid:adminUser.uid,
+   createdAt:serverTimestamp()
+  });
+
+  $("jackpotStatus").textContent="ĐÃ KÍCH HOẠT 🎉";
+  $("jackpotMessage").textContent="Đã lưu sự kiện Jackpot.";
+ }catch(e){
+  $("jackpotMessage").textContent="Lỗi: "+e.message;
+ }
+};
+
 </script>
 </body>
 </html>
