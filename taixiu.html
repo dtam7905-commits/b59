@@ -27,15 +27,37 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .timer b{font-size:27px;display:block;margin-top:4px}
 .dice-area{display:flex;justify-content:center;gap:17px;padding:10px 0 20px;min-height:110px}
 .die{width:75px;height:75px;background:linear-gradient(145deg,#fff,#dedede);border-radius:13px;box-shadow:0 5px 0 #999,0 8px 12px #001b13;display:grid;place-items:center;color:#a90000;font-size:44px;font-weight:900}
-.total{text-align:center;color:#ffe68b;font-weight:bold;font-size:18px;min-height:25px}
+.total{text-align:center;color:#ffe68b;font-weight:bold;font-size:18px;min-height:25px;padding:4px 8px;border-radius:8px}
 .pool-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .pool-box{background:rgba(0,0,0,.28);border:1px solid rgba(255,223,97,.35);border-radius:9px;padding:8px 10px;text-align:center;font-size:12px;color:#ffe7a3}
 .pool-box b{display:block;font-size:15px;color:#fff;margin-top:3px}
 .choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
-.choice{padding:19px 8px;border-radius:12px;border:2px solid #d5a442;color:white;font-size:23px;font-weight:900;background:linear-gradient(#1682b9,#075078);box-shadow:0 4px 0 #04354f}
+.choice{padding:19px 8px;border-radius:12px;border:2px solid #d5a442;color:white;font-size:23px;font-weight:900;background:linear-gradient(#1682b9,#075078);box-shadow:0 4px 0 #04354f;transition:transform .15s,filter .15s}
 .choice:last-child{background:linear-gradient(#c83216,#790800);box-shadow:0 4px 0 #4c0800}
 .choice.active{outline:3px solid #fff2a4;filter:brightness(1.25)}
 .choice small{display:block;font-size:11px;font-weight:normal;margin-top:5px}
+@keyframes winBlink{
+ 0%,100%{
+  filter:brightness(1);
+  box-shadow:0 0 8px #ffe57f,0 4px 0 #4c0800;
+  transform:scale(1);
+ }
+ 50%{
+  filter:brightness(1.65);
+  box-shadow:0 0 28px #fff59d,0 0 46px #ffd54f;
+  transform:scale(1.04);
+ }
+}
+.choice.win-blink{
+ animation:winBlink .55s ease-in-out infinite;
+ border-color:#fff9c4;
+ outline:3px solid #fff59d;
+}
+.total.win-blink{
+ animation:winBlink .55s ease-in-out infinite;
+ background:rgba(255,213,79,.18);
+ color:#fff8b8;
+}
 .betbox{display:none;background:#480700;border:1px solid #a86d22;border-radius:12px;padding:15px}
 .betbox.open{display:block}
 .betbox h3{margin:0 0 12px;color:#ffdf61}
@@ -51,7 +73,7 @@ input{width:100%;padding:13px;background:#fff;color:#222;border:1px solid #bd8b4
 .history{font-size:13px;color:#f0d5ac;line-height:1.9}
 .chatbox{background:#380500;border:1px solid #a36b24;border-radius:10px;margin-top:15px;padding:13px}
 .chatbox h3{color:#ffdf61;margin:0 0 10px}
-.chat-log{max-height:175px;overflow-y:auto;background:#240300;border:1px solid #7d4f17;border-radius:8px;padding:9px;font-size:12px;line-height:1.65;color:#f5deb8}
+.chat-log{max-height:190px;overflow-y:auto;background:#240300;border:1px solid #7d4f17;border-radius:8px;padding:9px;font-size:12px;line-height:1.65;color:#f5deb8}
 .chat-line b{color:#ffd36a}
 .chat-line.bot b{color:#7ce0ff}
 .chat-form{display:flex;gap:8px;margin-top:9px}
@@ -175,6 +197,7 @@ import {
  db,
  onAuthStateChanged,
  doc,
+ getDocs,
  setDoc,
  collection,
  addDoc,
@@ -194,7 +217,23 @@ const DEFAULT_JACKPOT = 5000000;
 const DURATION = 30;
 const BOT_NAMES = [
  "MinhHoang88","LinhChi_tx","TuanKiet99","BaoNgoc68",
- "DucThinh79","KhanhVy24","HoangNam_b59","ThaoMy01"
+ "DucThinh79","KhanhVy24","HoangNam_b59","ThaoMy01",
+ "QuocBao77","GiaHuy_92","NgocTram05","ThanhTung86"
+];
+const BOT_LINES_OPEN = [
+ "Vào phiên mới rồi anh em, theo Tài hay Xỉu đây?",
+ "Mình vừa chốt tay đầu, cầu này nghiêng Tài lắm!",
+ "Xỉu bệt hay đổi cầu đây mọi người?",
+ "Hũ to quá, canh 3 con 6 hoặc 3 con 1 nổ hũ nào!"
+];
+const BOT_LINES_MID = [
+ "Đang còn nửa thời gian, ai chưa vào thì lên tàu nhanh!",
+ "Cầu đang chạy đều, mình nhồi thêm ít điểm nữa.",
+ "Nhìn hai bên cược căng phết, chờ mở bát nào!"
+];
+const BOT_LINES_CLOSE = [
+ "Hết giờ cược rồi, chúc anh em húp trọn phiên này!",
+ "Chờ tung xúc xắc nào, rung tay quá!"
 ];
 
 let user = null;
@@ -256,6 +295,12 @@ function getOutcomeObj(data){
   };
  }
  return null;
+}
+
+function setWinBlinkEffect(side){
+ $("tai").classList.toggle("win-blink", side==="tai");
+ $("xiu").classList.toggle("win-blink", side==="xiu");
+ $("total").classList.toggle("win-blink", side==="tai" || side==="xiu");
 }
 
 function renderJackpot(){
@@ -466,10 +511,10 @@ async function seedRoundBotsAndChat(roundId, phase){
 
  if(phase==="open" && activeRoundSeeded!==rKey){
   activeRoundSeeded=rKey;
-  const botCount=2+Math.floor(Math.random()*3);
-  const picks=[1000,5000,10000,20000];
+  const botCount=5+Math.floor(Math.random()*4);
+  const picks=[1000,5000,10000,20000,50000];
   for(let i=0;i<botCount;i++){
-   const side=Math.random()<0.5?"tai":"xiu";
+   const side=i%2===0?"tai":"xiu";
    const amount=picks[Math.floor(Math.random()*picks.length)];
    const name=BOT_NAMES[(Math.floor(Math.random()*BOT_NAMES.length)+i)%BOT_NAMES.length];
    const botUid=`bot_${rKey}_r_${i}`;
@@ -493,32 +538,107 @@ async function seedRoundBotsAndChat(roundId, phase){
  if(roundStepChatSent[stepKey]) return;
  roundStepChatSent[stepKey]=true;
 
- const botName=BOT_NAMES[Math.floor(Math.random()*BOT_NAMES.length)];
- const shortRound=rKey.slice(-6);
- const lineText = phase==="open"
-  ? `Phiên #${shortRound} mở rồi, anh em vào Tài hay Xỉu đây?`
+ const poolLines = phase==="open"
+  ? BOT_LINES_OPEN
   : phase==="mid"
-   ? `Phiên #${shortRound} đang chạy, canh hũ nổ nào anh em!`
-   : `Hết giờ phiên #${shortRound}, chờ mở bát nào!`;
+   ? BOT_LINES_MID
+   : BOT_LINES_CLOSE;
 
- try{
-  await addDoc(collection(db,"gameRooms","taixiu","chat"),{
-   uid:"bot_round_"+stepKey,
-   sender:botName,
-   text:lineText,
-   isBot:true,
-   roundId:rKey,
-   createdAt:serverTimestamp()
-  });
- }catch{}
+ const msgCount = phase==="open" ? 2 : 1;
+ for(let i=0;i<msgCount;i++){
+  const botName=BOT_NAMES[(Math.floor(Math.random()*BOT_NAMES.length)+i)%BOT_NAMES.length];
+  const lineText=poolLines[(Math.floor(Math.random()*poolLines.length)+i)%poolLines.length];
+  try{
+   await addDoc(collection(db,"gameRooms","taixiu","chat"),{
+    uid:`bot_round_${stepKey}_${i}`,
+    sender:botName,
+    text:lineText,
+    isBot:true,
+    roundId:rKey,
+    createdAt:serverTimestamp()
+   });
+  }catch{}
+ }
 }
 
-// TỰ ĐỘNG DUY TRÌ PHIÊN KHI NGƯỜI CHƠI MỞ BÀN
+// TRẢ THƯỞNG KHI KẾT THÚC PHIÊN
+async function settleRoundPayouts(roundId, outcome, currentJackpot){
+ const q=query(
+  collection(db,"gameRooms","taixiu","bets"),
+  where("roundId","==",String(roundId))
+ );
+ const snap=await getDocs(q);
+ if(snap.empty) return { nextJackpot:currentJackpot, jackpotPaid:0 };
+
+ const bets=[];
+ snap.forEach(d=>bets.push({ id:d.id, ...d.data() }));
+
+ const isJackpot=Boolean(outcome?.jackpot);
+ const jpSide=outcome?.jackpotSide || outcome?.result;
+ const winSide=outcome?.result;
+
+ const jpWinners=isJackpot
+  ? bets.filter(b=>!b.isBot && b.uid && b.choice===jpSide)
+  : [];
+ const totalJpStake=jpWinners.reduce((s,b)=>s+Number(b.amount||0),0);
+
+ let nextJackpot=currentJackpot;
+ let jackpotPaid=0;
+
+ if(isJackpot && jpWinners.length>0){
+  jackpotPaid=currentJackpot;
+  nextJackpot=DEFAULT_JACKPOT;
+ }
+
+ for(const b of bets){
+  if(b.isBot || !b.uid || b.settled) continue;
+  const amt=Number(b.amount||0);
+  let payout=0;
+  let jackpotWon=false;
+
+  if(isJackpot && b.choice===jpSide){
+   jackpotWon=true;
+   payout=totalJpStake>0
+    ? Math.floor(amt*1.95 + (jackpotPaid * amt / totalJpStake))
+    : Math.floor(amt*1.95);
+  }else if(b.choice===winSide){
+   payout=Math.floor(amt*1.95);
+  }
+
+  await runTransaction(db,async tx=>{
+   const bRef=doc(db,"gameRooms","taixiu","bets",b.id);
+   const bSnap=await tx.get(bRef);
+   if(!bSnap.exists() || bSnap.data().settled) return;
+
+   if(payout>0){
+    const uRef=doc(db,"users",b.uid);
+    const uSnap=await tx.get(uRef);
+    if(uSnap.exists()){
+     const curBal=Number(uSnap.data().balance||0);
+     tx.update(uRef,{ balance:curBal+payout });
+    }
+   }
+
+   tx.update(bRef,{
+    settled:true,
+    payout,
+    jackpotWon,
+    settledAt:serverTimestamp()
+   });
+  });
+ }
+
+ return { nextJackpot, jackpotPaid };
+}
+
+// TỰ ĐỘNG DUY TRÌ PHIÊN & CHỐT TIỀN
 async function ensureClientRoomLoop(){
  if(!user || roomActionBusy) return;
  roomActionBusy=true;
  try{
   const roomRef=doc(db,"gameRooms","taixiu");
+  let pendingSettle=null;
+
   await runTransaction(db,async tx=>{
    const snap=await tx.get(roomRef);
    const now=Date.now();
@@ -559,6 +679,7 @@ async function ensureClientRoomLoop(){
      jackpotSide:isJackpotTai?"tai":isJackpotXiu?"xiu":null
     };
     const roundId=String(r.roundId||now+"-taixiu");
+    const curJp=Number.isFinite(Number(r.jackpot)) ? Number(r.jackpot) : DEFAULT_JACKPOT;
     const histRef=doc(db,"gameRooms","taixiu","rounds",roundId);
     const histSnap=await tx.get(histRef);
     if(!histSnap.exists()){
@@ -578,8 +699,9 @@ async function ensureClientRoomLoop(){
      outcome,
      result:outcome.result,
      closedAt:serverTimestamp(),
-     nextOpenAt:now+2200
+     nextOpenAt:now+2600
     },{merge:true});
+    pendingSettle={ roundId, outcome, curJp };
     return;
    }
 
@@ -604,6 +726,18 @@ async function ensureClientRoomLoop(){
     });
    }
   });
+
+  if(pendingSettle){
+   const res=await settleRoundPayouts(
+    pendingSettle.roundId,
+    pendingSettle.outcome,
+    pendingSettle.curJp
+   );
+   await setDoc(roomRef,{
+    jackpot:res.nextJackpot,
+    jackpotPaid:res.jackpotPaid
+   },{merge:true});
+  }
  }catch(e){
   console.error("Lỗi đồng bộ vòng phiên:",e);
  }finally{
@@ -618,6 +752,7 @@ function showRoom(data){
 
  if(!data){
 
+  setWinBlinkEffect(null);
   $("total").textContent="CHƯA CÓ PHIÊN";
   $("timer").textContent="--";
   $("place").disabled=true;
@@ -636,17 +771,22 @@ function showRoom(data){
  const out=getOutcomeObj(data);
 
  if(data.status==="open"){
+  setWinBlinkEffect(null);
   $("total").textContent="ĐANG MỞ PHIÊN "+roundId;
   seedRoundBotsAndChat(roundId,"open");
  }else if(data.status==="rolling"){
+  setWinBlinkEffect(null);
   $("total").textContent="ĐANG LẮC XÚC XẮC...";
  }else if(out && Array.isArray(out.dice) && out.dice.length===3){
+  const winSide = out.result==="xiu" ? "xiu" : "tai";
+  setWinBlinkEffect(winSide);
   const label=out.jackpot
-   ? `🔥 NỔ HŨ ${String(out.result||"").toUpperCase()} (${out.total} ĐIỂM)`
-   : `KẾT QUẢ: ${out.total} ĐIỂM — ${String(out.result||"").toUpperCase()}`;
+   ? `🔥 NỔ HŨ ${winSide.toUpperCase()} (${out.total} ĐIỂM)`
+   : `KẾT QUẢ: ${out.total} ĐIỂM — ${winSide.toUpperCase()}`;
   $("total").textContent=label;
   seedRoundBotsAndChat(roundId,"closed");
  }else{
+  setWinBlinkEffect(null);
   $("total").textContent="PHIÊN ĐÃ ĐÓNG";
  }
 
@@ -793,7 +933,7 @@ function listenChat(){
  const q=query(
   collection(db,"gameRooms","taixiu","chat"),
   orderBy("createdAt","desc"),
-  limit(25)
+  limit(35)
  );
 
  stopChat=onSnapshot(q,snap=>{
@@ -951,6 +1091,7 @@ onAuthStateChanged(auth,async current=>{
  activeRoundSeeded="";
  myBet=null;
  room=null;
+ setWinBlinkEffect(null);
  syncChipBoxVisibility();
 
  if(!user){
