@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -64,6 +63,15 @@ button:disabled{opacity:.4;cursor:not-allowed}
 }
 .dicegrid label{font-size:12px;color:var(--gold)}
 .dicegrid select{text-align:center;font-size:17px}
+.botbox{
+ background:#0b1220;border:1px dashed #6b7b9c;
+ border-radius:10px;padding:12px;margin:14px 0
+}
+.botbox h4{margin:0 0 8px;color:var(--gold)}
+.botgrid{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px
+}
+.botgrid label{font-size:12px;color:var(--muted)}
 .tablebox{overflow-x:auto}
 table{
  width:100%;border-collapse:collapse;min-width:650px
@@ -79,11 +87,11 @@ th{color:var(--gold)}
  font-size:13px;line-height:1.5
 }
 @media(max-width:800px){
- .grid{grid-template-columns:1fr 1fr}
+ .grid,.botgrid{grid-template-columns:1fr 1fr}
 }
 @media(max-width:520px){
  body{padding:7px}
- .grid{grid-template-columns:1fr}
+ .grid,.botgrid{grid-template-columns:1fr}
  .card{padding:12px}
 }
 </style>
@@ -111,7 +119,7 @@ th{color:var(--gold)}
 <button class="red" id="logoutBtn">Đăng xuất</button>
 <div class="notice">
 B59 CLUB GAME DEMO - Sử dụng xu ảo.
-Kết quả cấu hình trước được lưu rõ ràng trong hệ thống.
+3 con 6 = Nổ Hũ Tài · 3 con 1 = Nổ Hũ Xỉu. Bot đặt cược luôn trên 10 triệu; admin thêm bot để chẵn người nổ hũ.
 </div>
 </div>
 
@@ -143,9 +151,7 @@ Kết quả cấu hình trước được lưu rõ ràng trong hệ thống.
 <h3>⚙️ VẬN HÀNH</h3>
 <p class="muted">
 Ba game sử dụng phiên 30 giây. Hết giờ tự khóa cược,
-tự tạo kết quả và chuyển phiên tiếp theo.
-Admin có thể chọn chế độ ngẫu nhiên hoặc thiết lập
-kết quả công khai trước khi phiên bắt đầu.
+tự tạo kết quả, trả thưởng/nổ hũ và chuyển phiên tiếp theo.
 </p>
 </div>
 </section>
@@ -233,7 +239,7 @@ kết quả công khai trước khi phiên bắt đầu.
 import {
  auth,db,signInWithEmailAndPassword,signOut,
  onAuthStateChanged,doc,getDoc,collection,
- onSnapshot,runTransaction,setDoc,serverTimestamp,
+ onSnapshot,runTransaction,setDoc,addDoc,serverTimestamp,
  query,where,getDocs,limit,orderBy
 } from "./firebase.js";
 
@@ -249,14 +255,47 @@ const ICONS=["Bầu","Cua","Tôm","Cá","Gà","Nai"];
 const SYMBOLS=["⚀","⚁","⚂","⚃","⚄","⚅"];
 const GAME_IDS=Object.keys(GAME_NAMES);
 const DURATION=30;
+const DEFAULT_JACKPOT=5000000;
+const BOT_MIN_BET=10000001;
+const BOT_BET_CHOICES=[10000001,15000000,20000000,30000000,50000000];
+const BOT_NAMES=[
+ "MinhHoang88","LinhChi_tx","TuanKiet99","BaoNgoc68",
+ "DucThinh79","KhanhVy24","HoangNam_b59","ThaoMy01",
+ "QuocBao77","GiaHuy_92","NgocTram05","ThanhTung86",
+ "AnhKhoa66","PhuongThao19","DuyManh88","HuongGiang22",
+ "KhacViet95","NhatMinh07","KimNgan83","TrongHieu55",
+ "BichNgoc14","HuuPhuc90","MaiAnh27","QuangHuy31"
+];
+const BOT_LINES_OPEN=[
+ "Mở bát phiên mới, anh em đánh Tài hay Xỉu nào?",
+ "Vào nhẹ tay đầu phiên trên 10tr xem cầu chạy sao.",
+ "Hũ đang ngon, biết đâu nổ 3 con 6 hoặc 3 con 1!"
+];
+const BOT_LINES_MID=[
+ "Còn nửa thời gian, hai bên đang rượt đuổi điểm căng.",
+ "Mình bắt theo cầu đang lên, anh em cùng vui!"
+];
+const BOT_LINES_CLOSE=[
+ "Sắp hết giờ rồi, chờ công bố kết quả nào!"
+];
 
 let adminUser=null;
 let unsubscribers=[];
+let betUnsubscribers={};
 let runner=null;
 let busy={};
+let roomCache={};
+let botWaveCount={};
+let roundChatPhaseSent={};
 
 function say(t){
  $("message").textContent=t;
+}
+
+function pickBotAmount(customMin){
+ const minFloor=Math.max(BOT_MIN_BET,Math.floor(Number(customMin)||BOT_MIN_BET));
+ const raw=BOT_BET_CHOICES[Math.floor(Math.random()*BOT_BET_CHOICES.length)];
+ return Math.max(minFloor,raw);
 }
 
 function diceOptions(id){
@@ -307,6 +346,38 @@ function renderGamePanel(game){
   </div>`;
  }
 
+ const taixiuAdminExtras = game==="taixiu" ? `
+ <div class="botbox">
+  <h4>🏆 CHỈNH SỬA HŨ TÀI XỈU (DO ADMIN ĐIỀU CHỈNH)</h4>
+  <label>Giá trị hũ hiện tại / kế tiếp (điểm)
+   <input id="tx-jp-input" type="number" min="0" step="1000" value="${DEFAULT_JACKPOT}">
+  </label>
+  <button type="button" id="tx-jp-save">CẬP NHẬT HŨ</button>
+  <p id="tx-jp-msg" class="status"></p>
+ </div>
+
+ <div class="botbox">
+  <h4>🤖 THÊM BOT VÀO TÀI / XỈU (CƯỢC TRÊN 10 TRIỆU · CHẴN NGƯỜI NỔ HŨ)</h4>
+  <div class="botgrid">
+   <label>Cửa đặt bot
+    <select id="tx-bot-side">
+     <option value="tai">Tài (Nổ hũ khi 3 con 6)</option>
+     <option value="xiu">Xỉu (Nổ hũ khi 3 con 1)</option>
+    </select>
+   </label>
+   <label>Số lượng bot thêm
+    <input id="tx-bot-count" type="number" min="1" max="20" value="2">
+   </label>
+   <label>Điểm cược mỗi bot (tối thiểu 10.000.001)
+    <input id="tx-bot-amount" type="number" min="10000001" step="100000" value="15000000">
+   </label>
+  </div>
+  <button type="button" id="tx-add-bot">THÊM BOT VÀO CỬA CHỌN</button>
+  <button type="button" class="gray" id="tx-even-bot">THÊM BOT ĐỂ CHẴN NGƯỜI (2 CỬA)</button>
+  <p id="tx-bot-msg" class="status"></p>
+ </div>
+ ` : "";
+
  $("panel-"+game).innerHTML=`
 
  <div class="grid">
@@ -343,6 +414,8 @@ function renderGamePanel(game){
 
  <p id="${game}-configmsg" class="status"></p>
 
+ ${taixiuAdminExtras}
+
  <div class="notice">
  Phiên chạy 30 giây. Hết giờ hệ thống tự khóa cược,
  công bố kết quả và mở phiên tiếp theo.
@@ -365,6 +438,36 @@ function renderGamePanel(game){
  `;
 
  $(game+"-save").onclick=()=>saveGameSettings(game);
+
+ if(game==="taixiu"){
+  $("tx-jp-save").onclick=saveAdminJackpot;
+  $("tx-add-bot").onclick=()=>adminAddBots("manual");
+  $("tx-even-bot").onclick=()=>adminAddBots("even");
+ }
+}
+
+// ADMIN CHỈNH SỬA HŨ
+async function saveAdminJackpot(){
+ try{
+  const val=Math.max(0,Math.floor(Number($("tx-jp-input").value)||0));
+  const roomRef=doc(db,"gameRooms","taixiu");
+  await runTransaction(db,async tx=>{
+   const snap=await tx.get(roomRef);
+   if(snap.exists()){
+    tx.update(roomRef,{ jackpot:val });
+   }else{
+    tx.set(roomRef,{
+     game:"taixiu",
+     status:"closed",
+     jackpot:val,
+     jackpotPaid:0
+    });
+   }
+  });
+  $("tx-jp-msg").textContent=`Đã cập nhật hũ thành ${val.toLocaleString("vi-VN")}đ.`;
+ }catch(e){
+  $("tx-jp-msg").textContent="Lỗi cập nhật hũ: "+e.message;
+ }
 }
 
 // LƯU CẤU HÌNH
@@ -409,7 +512,7 @@ async function saveGameSettings(game){
  }
 }
 
-// KẾT QUẢ NGẪU NHIÊN
+// KẾT QUẢ NGẪU NHIÊN (3 con 6 -> Nổ Hũ Tài, 3 con 1 -> Nổ Hũ Xỉu)
 function randomOutcome(game){
 
  if(game==="taixiu"){
@@ -419,11 +522,15 @@ function randomOutcome(game){
   );
 
   const total=dice.reduce((a,b)=>a+b,0);
+  const isJackpotTai=dice.every(n=>n===6);
+  const isJackpotXiu=dice.every(n=>n===1);
 
   return {
    dice,
    total,
-   result:total>=11?"tai":"xiu"
+   result:total>=11?"tai":"xiu",
+   jackpot:isJackpotTai||isJackpotXiu,
+   jackpotSide:isJackpotTai?"tai":isJackpotXiu?"xiu":null
   };
  }
 
@@ -449,11 +556,12 @@ function randomOutcome(game){
  };
 }
 
-// KIỂM TRA KẾT QUẢ ADMIN
+// KIỂM TRA KẾT QUẢ ADMIN (3 con 6 -> Nổ Hũ Tài, 3 con 1 -> Nổ Hũ Xỉu)
 function normalizePreset(game,preset){
 
  if(game==="taixiu"){
-  const dice=Array.isArray(preset)?preset.map(Number):[];
+  const rawList=Array.isArray(preset)?preset:Array.isArray(preset?.dice)?preset.dice:[];
+  const dice=rawList.map(Number);
 
   if(dice.length!==3 ||
      dice.some(n=>!Number.isInteger(n)||n<1||n>6)){
@@ -461,11 +569,15 @@ function normalizePreset(game,preset){
   }
 
   const total=dice.reduce((a,b)=>a+b,0);
+  const isJackpotTai=dice.every(n=>n===6);
+  const isJackpotXiu=dice.every(n=>n===1);
 
   return {
    dice,
    total,
-   result:total>=11?"tai":"xiu"
+   result:total>=11?"tai":"xiu",
+   jackpot:isJackpotTai||isJackpotXiu,
+   jackpotSide:isJackpotTai?"tai":isJackpotXiu?"xiu":null
   };
  }
 
@@ -483,7 +595,8 @@ function normalizePreset(game,preset){
   };
  }
 
- const dice=Array.isArray(preset)?preset.map(Number):[];
+ const rawList=Array.isArray(preset)?preset:Array.isArray(preset?.dice)?preset.dice:[];
+ const dice=rawList.map(Number);
 
  if(dice.length!==3 ||
     dice.some(n=>!Number.isInteger(n)||n<0||n>5)){
@@ -498,7 +611,8 @@ function normalizePreset(game,preset){
 
 function outcomeLabel(game,o){
  if(game==="taixiu"){
-  return `${o.dice.join("-")} = ${o.total} (${o.result.toUpperCase()})`;
+  const jp=o.jackpot ? ` [NỔ HŨ ${String(o.jackpotSide||o.result).toUpperCase()}]` : "";
+  return `${o.dice.join("-")} = ${o.total} (${o.result.toUpperCase()})${jp}`;
  }
 
  if(game==="xocdia"){
@@ -506,6 +620,149 @@ function outcomeLabel(game,o){
  }
 
  return o.dice.map(i=>ICONS[i]).join(" - ");
+}
+
+// THÊM BOT VÀO TÀI / XỈU (CƯỢC TRÊN 10 TRIỆU · CHẴN NGƯỜI NỔ HŨ)
+async function adminAddBots(modeType){
+ try{
+  const rSnap=await getDoc(doc(db,"gameRooms","taixiu"));
+  if(!rSnap.exists() || rSnap.data().status!=="open"){
+   $("tx-bot-msg").textContent="Phiên Tài Xỉu hiện chưa mở cược.";
+   return;
+  }
+  const r=rSnap.data();
+  const roundId=String(r.roundId);
+  const amt=Math.max(BOT_MIN_BET,Math.floor(Number($("tx-bot-amount").value)||BOT_MIN_BET));
+  const chosenSide=$("tx-bot-side").value==="xiu"?"xiu":"tai";
+
+  const betsSnap=await getDocs(
+   query(collection(db,"gameRooms","taixiu","bets"),where("roundId","==",roundId))
+  );
+
+  let taiCount=0, xiuCount=0;
+  betsSnap.forEach(d=>{
+   const c=d.data().choice;
+   if(c==="tai") taiCount++;
+   else if(c==="xiu") xiuCount++;
+  });
+
+  const entries=[];
+  if(modeType==="even"){
+   const diff=taiCount-xiuCount;
+   if(diff>0){
+    for(let i=0;i<diff;i++) entries.push({side:"xiu",amount:amt});
+   }else if(diff<0){
+    for(let i=0;i<Math.abs(diff);i++) entries.push({side:"tai",amount:amt});
+   }
+   const totalNow=taiCount+xiuCount+entries.length;
+   if(totalNow%2!==0){
+    entries.push({side:chosenSide,amount:amt});
+   }
+  }else{
+   const cnt=Math.max(1,Math.min(20,Math.floor(Number($("tx-bot-count").value)||1)));
+   for(let i=0;i<cnt;i++){
+    entries.push({side:chosenSide,amount:amt});
+   }
+  }
+
+  if(!entries.length){
+   $("tx-bot-msg").textContent="Số người cược hai bên đã chẵn.";
+   return;
+  }
+
+  for(let i=0;i<entries.length;i++){
+   const e=entries[i];
+   const botName=BOT_NAMES[(taiCount+xiuCount+i)%BOT_NAMES.length]+"_"+Math.floor(10+Math.random()*89);
+   const botUid="bot_"+roundId+"_"+i+"_"+Math.floor(Math.random()*9999);
+   await setDoc(doc(db,"gameRooms","taixiu","bets",`${roundId}_${botUid}`),{
+    uid:botUid,
+    email:`${botName}@bot.b59`,
+    choice:e.side,
+    amount:e.amount,
+    isBot:true,
+    settled:false,
+    payout:0,
+    roundId,
+    createdAt:serverTimestamp()
+   });
+  }
+
+  $("tx-bot-msg").textContent=`Đã thêm ${entries.length} bot (mỗi bot ${amt.toLocaleString("vi-VN")}đ) vào phiên ${roundId}.`;
+ }catch(e){
+  $("tx-bot-msg").textContent="Lỗi thêm bot: "+e.message;
+ }
+}
+
+// BOT CƯỢC (>10 TRIỆU, ĐÔNG NGƯỜI THEO PHIÊN) & BOT CHAT CHẠY THEO TỪNG PHIÊN
+async function runBotAutomation(roomData){
+ if(!adminUser || !roomData) return;
+ const roundId=String(roomData.roundId||"");
+ if(!roundId) return;
+
+ const leftSec = roomData.status==="open" && roomData.endsAt
+  ? Math.max(0,Math.ceil((Number(roomData.endsAt)-Date.now())/1000))
+  : 0;
+
+ const phase = roomData.status!=="open"
+  ? "closed"
+  : leftSec<=8
+   ? "close"
+   : leftSec<=18
+    ? "mid"
+    : "open";
+
+ botWaveCount[roundId]=botWaveCount[roundId]||0;
+ const targetWave = phase==="open" ? 1 : phase==="mid" ? 2 : 3;
+
+ if(roomData.status==="open" && botWaveCount[roundId]<targetWave){
+  botWaveCount[roundId]=targetWave;
+  const botCount=targetWave===1 ? 10 : 4;
+  for(let i=0;i<botCount;i++){
+   const side=i%2===0?"tai":"xiu";
+   const amount=pickBotAmount();
+   const name=BOT_NAMES[(Math.floor(Math.random()*BOT_NAMES.length)+i+targetWave)%BOT_NAMES.length];
+   const botUid=`bot_${roundId}_w${targetWave}_${i}`;
+   try{
+    await setDoc(doc(db,"gameRooms","taixiu","bets",`${roundId}_${botUid}`),{
+     uid:botUid,
+     email:`${name}@bot.b59`,
+     choice:side,
+     amount,
+     isBot:true,
+     settled:false,
+     payout:0,
+     roundId,
+     createdAt:serverTimestamp()
+    },{merge:true});
+   }catch{}
+  }
+ }
+
+ const stepKey=`${roundId}_${phase}`;
+ if(roundChatPhaseSent[stepKey]) return;
+ roundChatPhaseSent[stepKey]=true;
+
+ const poolLines = phase==="open"
+  ? BOT_LINES_OPEN
+  : phase==="mid"
+   ? BOT_LINES_MID
+   : BOT_LINES_CLOSE;
+
+ const count = phase==="open" ? 2 : 1;
+ for(let i=0;i<count;i++){
+  const name=BOT_NAMES[(Math.floor(Math.random()*BOT_NAMES.length)+i)%BOT_NAMES.length];
+  const msg=poolLines[(Math.floor(Math.random()*poolLines.length)+i)%poolLines.length];
+  try{
+   await addDoc(collection(db,"gameRooms","taixiu","chat"),{
+    uid:`bot_chat_${stepKey}_${i}`,
+    sender:name,
+    text:msg,
+    isBot:true,
+    roundId,
+    createdAt:serverTimestamp()
+   });
+  }catch{}
+ }
 }
 
 // MỞ PHIÊN MỚI
@@ -530,6 +787,10 @@ async function ensureRound(game){
 
     if(r.nextOpenAt&&Number(r.nextOpenAt)>now)return;
    }
+
+   const currentJackpot=snap.exists() && Number.isFinite(Number(snap.data().jackpot))
+    ? Number(snap.data().jackpot)
+    : DEFAULT_JACKPOT;
 
    const roundId=String(now)+"-"+game;
 
@@ -560,6 +821,8 @@ async function ensureRound(game){
     presetOutcome:nextOutcome,
     outcome:null,
     result:null,
+    jackpot:currentJackpot,
+    jackpotPaid:0,
     openedBy:adminUser.uid,
     createdAt:serverTimestamp(),
     nextOpenAt:null
@@ -573,6 +836,79 @@ async function ensureRound(game){
  }
 }
 
+// TRẢ THƯỞNG / NỔ HŨ CHO NGƯỜI CHƠI THẬT
+async function settleBetsForRound(game,roundId,outcome,currentJackpot){
+ const q=query(
+  collection(db,"gameRooms",game,"bets"),
+  where("roundId","==",String(roundId))
+ );
+ const snap=await getDocs(q);
+ if(snap.empty) return { nextJackpot:currentJackpot, jackpotPaid:0 };
+
+ const bets=[];
+ snap.forEach(d=>bets.push({ id:d.id, ...d.data() }));
+
+ const isJackpot=Boolean(outcome?.jackpot);
+ const jpSide=outcome?.jackpotSide || outcome?.result;
+ const winSide=outcome?.result;
+
+ const jpWinners=isJackpot
+  ? bets.filter(b=>!b.isBot && b.uid && b.choice===jpSide)
+  : [];
+ const totalJpStake=jpWinners.reduce((s,b)=>s+Number(b.amount||0),0);
+
+ let nextJackpot=currentJackpot;
+ let jackpotPaid=0;
+
+ if(isJackpot && jpWinners.length>0){
+  jackpotPaid=currentJackpot;
+  nextJackpot=DEFAULT_JACKPOT;
+ }
+
+ for(const b of bets){
+  const amt=Number(b.amount||0);
+  let payout=0;
+  let jackpotWon=false;
+
+  if(isJackpot && b.choice===jpSide){
+   jackpotWon=true;
+   if(totalJpStake>0){
+    payout=Math.floor(amt*1.95 + (jackpotPaid * amt / totalJpStake));
+   }else{
+    payout=Math.floor(amt*1.95);
+   }
+  }else if(b.choice===winSide){
+   payout=Math.floor(amt*1.95);
+  }
+
+  if(!b.isBot && b.uid){
+   await runTransaction(db,async tx=>{
+    const bRef=doc(db,"gameRooms",game,"bets",b.id);
+    const bSnap=await tx.get(bRef);
+    if(!bSnap.exists() || bSnap.data().settled) return;
+
+    if(payout>0){
+     const uRef=doc(db,"users",b.uid);
+     const uSnap=await tx.get(uRef);
+     if(uSnap.exists()){
+      const curBal=Number(uSnap.data().balance||0);
+      tx.update(uRef,{ balance:curBal+payout });
+     }
+    }
+
+    tx.update(bRef,{
+     settled:true,
+     payout,
+     jackpotWon,
+     settledAt:serverTimestamp()
+    });
+   });
+  }
+ }
+
+ return { nextJackpot, jackpotPaid };
+}
+
 // TỰ ĐỘNG CÔNG BỐ
 async function settleRound(game){
 
@@ -582,6 +918,7 @@ async function settleRound(game){
 
  try{
   const roomRef=doc(db,"gameRooms",game);
+  let settledInfo=null;
 
   await runTransaction(db,async tx=>{
 
@@ -612,21 +949,21 @@ async function settleRound(game){
 
    const outcome=
     r.mode==="preset"&&r.presetOutcome
-    ?normalizePreset(
-      game,
-      game==="taixiu"
-       ?r.presetOutcome.dice
-       :game==="xocdia"
-        ?r.presetOutcome
-        :r.presetOutcome.dice
-     )
+    ?normalizePreset(game,r.presetOutcome)
     :randomOutcome(game);
+
+   const liveJackpot=Number.isFinite(Number(r.jackpot))
+    ? Number(r.jackpot)
+    : DEFAULT_JACKPOT;
+
+   settledInfo={ roundId, outcome, liveJackpot };
 
    const record={
     game,
     roundId,
     outcome,
     result:outcome.result,
+    jackpot:Boolean(outcome.jackpot),
     mode:r.mode||"random",
     createdAt:serverTimestamp(),
     publishedBy:"auto"
@@ -638,11 +975,25 @@ async function settleRound(game){
     status:"closed",
     outcome,
     result:outcome.result,
+    jackpot:liveJackpot,
     closedAt:serverTimestamp(),
-    nextOpenAt:now+1500
+    nextOpenAt:now+2600
    },{merge:true});
 
   });
+
+  if(settledInfo){
+   const res=await settleBetsForRound(
+    game,
+    settledInfo.roundId,
+    settledInfo.outcome,
+    settledInfo.liveJackpot
+   );
+   await setDoc(roomRef,{
+    jackpot:res.nextJackpot,
+    jackpotPaid:res.jackpotPaid
+   },{merge:true});
+  }
 
  }catch(e){
   say("Lỗi kết thúc phiên "+GAME_NAMES[game]+": "+e.message);
@@ -664,11 +1015,18 @@ async function runnerTick(){
    const snap=await getDoc(ref);
 
    if(!snap.exists()||snap.data().status!=="open"){
+    if(game==="taixiu" && snap.exists()){
+     await runBotAutomation(snap.data());
+    }
     await ensureRound(game);
    }
 
    else if(Date.now()>=Number(snap.data().endsAt)){
     await settleRound(game);
+   }
+
+   else if(game==="taixiu"){
+    await runBotAutomation(snap.data());
    }
 
   }catch(e){
@@ -685,6 +1043,11 @@ function listenGame(game){
   snap=>{
 
    const r=snap.exists()?snap.data():null;
+   roomCache[game]=r;
+
+   if(game==="taixiu" && $("tx-jp-input") && document.activeElement!==$("tx-jp-input")){
+    $("tx-jp-input").value=Number(r?.jackpot ?? DEFAULT_JACKPOT);
+   }
 
    $(game+"-round").textContent=r?.roundId||"---";
 
@@ -724,6 +1087,11 @@ function listenGame(game){
 // THEO DÕI CƯỢC
 function listenBets(game,roundId){
 
+ if(betUnsubscribers[game]){
+  betUnsubscribers[game]();
+  betUnsubscribers[game]=null;
+ }
+
  const target=$(game+"-bets");
 
  const q=query(
@@ -747,7 +1115,7 @@ function listenBets(game,roundId){
    const tr=document.createElement("tr");
 
    [
-    d.email||"",
+    (d.isBot?"[BOT] ":"")+(d.email||""),
     d.uid||"",
     d.choice||d.selection||"",
     Number(d.amount||0).toLocaleString("vi-VN")
@@ -762,7 +1130,7 @@ function listenBets(game,roundId){
 
  },e=>say("Lỗi tải cược "+game+": "+e.message));
 
- unsubscribers.push(stop);
+ betUnsubscribers[game]=stop;
 }
 
 // DANH SÁCH NGƯỜI CHƠI
@@ -960,7 +1328,7 @@ async function loadHistory(){
 
     const detail=
      game==="taixiu"
-      ?(out.dice||[]).join("-")+" / "+(out.total??"")+" / "+(out.result||"")
+      ?(out.dice||[]).join("-")+" / "+(out.total??"")+" / "+(out.result||"")+(out.jackpot?" / NỔ HŨ":"")
       :game==="xocdia"
        ?(out.red??"")+" đỏ - "+(out.white??"")+" trắng"
        :(out.dice||[]).map(i=>ICONS[i]).join(" - ");
@@ -1001,6 +1369,11 @@ function cleanup(){
  });
 
  unsubscribers=[];
+
+ Object.keys(betUnsubscribers).forEach(k=>{
+  try{betUnsubscribers[k]()}catch{}
+ });
+ betUnsubscribers={};
 }
 
 // ĐĂNG NHẬP
@@ -1087,16 +1460,15 @@ onAuthStateChanged(auth,async user=>{
 
    await runnerTick();
 
-   // Cập nhật đồng hồ trên giao diện mỗi giây
    GAME_IDS.forEach(game=>{
     const el=$(game+"-timer");
+    const r=roomCache[game];
     if(!el)return;
 
-    const status=$(game+"-status").textContent;
-
-    if(status==="ĐANG MỞ"){
-     // Thời gian được đồng bộ từ endsAt của Firestore
-     // runnerTick sẽ kiểm tra và tự kết thúc phiên.
+    if(r?.endsAt && r.status==="open"){
+     el.textContent=Math.max(0,Math.ceil((Number(r.endsAt)-Date.now())/1000))+" giây";
+    }else{
+     el.textContent="--";
     }
    });
 
