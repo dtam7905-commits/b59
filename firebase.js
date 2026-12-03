@@ -19,6 +19,7 @@ import {
   query,
   where,
   orderBy,
+  limit,
   onSnapshot,
   serverTimestamp,
   runTransaction
@@ -29,6 +30,7 @@ import {
   httpsCallable
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-functions.js";
 
+// Cấu hình Firebase B59 CLUB
 const firebaseConfig = {
   apiKey: "AIzaSyDFmvIqN8-3DPIL2vZ60TOhaSXl9RpfPYw",
   authDomain: "b59club.firebaseapp.com",
@@ -39,20 +41,26 @@ const firebaseConfig = {
   measurementId: "G-B764KBHGK6"
 };
 
+// Khởi tạo Firebase
 const app = initializeApp(firebaseConfig);
 
+// Firebase Authentication
 export const auth = getAuth(app);
+
+// Firestore Database
 export const db = getFirestore(app);
 
-// Cloud Functions đặt cùng region với máy chủ sẽ triển khai.
+// Cloud Functions
 export const functions = getFunctions(app, "asia-southeast1");
 export const callFunction = httpsCallable;
 
+// Xuất các hàm sử dụng trong website
 export {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signOut,
   onAuthStateChanged,
+
   doc,
   getDoc,
   setDoc,
@@ -61,6 +69,7 @@ export {
   query,
   where,
   orderBy,
+  limit,
   onSnapshot,
   serverTimestamp,
   runTransaction
