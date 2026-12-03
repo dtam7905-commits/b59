@@ -1,0 +1,66 @@
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    match /admins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    match /users/{uid} {
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.balance == 0
+        && request.resource.data.role == "user";
+
+      allow read: if signedIn()
+        && (request.auth.uid == uid || isAdmin());
+
+      allow update: if isAdmin() || (
+        signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.balance == resource.data.balance
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.createdAt == resource.data.createdAt
+      );
+
+      allow delete: if isAdmin();
+    }
+
+    match /walletRequests/{requestId} {
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == "pending"
+        && request.resource.data.amount is int
+        && request.resource.data.amount > 0
+        && request.resource.data.type in ["deposit", "withdraw"];
+
+      allow read: if signedIn()
+        && (resource.data.uid == request.auth.uid || isAdmin());
+
+      allow update, delete: if isAdmin();
+    }
+
+    match /gameRooms/{roomId} {
+      allow read: if signedIn();
+      allow write: if false;
+
+      match /rounds/{roundId}/{document=**} {
+        allow read: if signedIn();
+        allow write: if false;
+      }
+    }
+  }
+}
