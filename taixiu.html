@@ -43,8 +43,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
   transform:scale(1);
  }
  50%{
-  filter:brightness(1.65);
-  box-shadow:0 0 28px #fff59d,0 0 46px #ffd54f;
+  filter:brightness(1.7);
+  box-shadow:0 0 28px #fff59d,0 0 48px #ffd54f;
   transform:scale(1.04);
  }
 }
@@ -52,11 +52,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
  animation:winBlink .55s ease-in-out infinite;
  border-color:#fff9c4;
  outline:3px solid #fff59d;
-}
-.total.win-blink{
- animation:winBlink .55s ease-in-out infinite;
- background:rgba(255,213,79,.18);
- color:#fff8b8;
 }
 .betbox{display:none;background:#480700;border:1px solid #a86d22;border-radius:12px;padding:15px}
 .betbox.open{display:block}
@@ -215,6 +210,8 @@ const $ = id => document.getElementById(id);
 const faces = ["","⚀","⚁","⚂","⚃","⚄","⚅"];
 const DEFAULT_JACKPOT = 5000000;
 const DURATION = 30;
+const BOT_MIN_BET = 10000001;
+const BOT_BET_CHOICES = [10000001, 15000000, 20000000, 30000000, 50000000];
 const BOT_NAMES = [
  "MinhHoang88","LinhChi_tx","TuanKiet99","BaoNgoc68",
  "DucThinh79","KhanhVy24","HoangNam_b59","ThaoMy01",
@@ -222,7 +219,7 @@ const BOT_NAMES = [
 ];
 const BOT_LINES_OPEN = [
  "Vào phiên mới rồi anh em, theo Tài hay Xỉu đây?",
- "Mình vừa chốt tay đầu, cầu này nghiêng Tài lắm!",
+ "Mình vừa chốt tay trên 10tr, cầu này đẹp lắm!",
  "Xỉu bệt hay đổi cầu đây mọi người?",
  "Hũ to quá, canh 3 con 6 hoặc 3 con 1 nổ hũ nào!"
 ];
@@ -254,6 +251,10 @@ let lastSettledAnnounced = "";
 let activeRoundSeeded = "";
 let roundStepChatSent = {};
 let roomActionBusy = false;
+let localRoundBots = {};
+let localChatMessages = [];
+let firestoreBetsBlocked = false;
+let firestoreChatBlocked = false;
 
 function money(n){
  return Math.floor(Number(n)||0).toLocaleString("vi-VN")+"đ";
@@ -261,6 +262,11 @@ function money(n){
 
 function status(t){
  $("status").textContent=t;
+}
+
+function pickBotAmount(){
+ const raw = BOT_BET_CHOICES[Math.floor(Math.random()*BOT_BET_CHOICES.length)];
+ return Math.max(BOT_MIN_BET, raw);
 }
 
 function parseEndMs(endsAt){
@@ -300,7 +306,6 @@ function getOutcomeObj(data){
 function setWinBlinkEffect(side){
  $("tai").classList.toggle("win-blink", side==="tai");
  $("xiu").classList.toggle("win-blink", side==="xiu");
- $("total").classList.toggle("win-blink", side==="tai" || side==="xiu");
 }
 
 function renderJackpot(){
@@ -460,10 +465,47 @@ function listenMyBet(roundId){
 
  },err=>{
 
-  status("Lỗi đọc cược: "+err.message);
-  console.error("Lỗi đọc cược:",err);
+  $("bet").disabled=false;
+  $("place").disabled=room?.status!=="open";
+  syncChipBoxVisibility();
+  console.error("Lỗi đọc cược cá nhân:",err);
 
  });
+}
+
+function updatePoolDisplay(roundId, firestoreList){
+ let taiSum=0, taiCount=0, xiuSum=0, xiuCount=0;
+ const seen=new Set();
+
+ (firestoreList||[]).forEach((b,idx)=>{
+  const key=b.uid||b.email||("fs_"+idx);
+  seen.add(key);
+  const amt=Number(b.amount||0);
+  if(b.choice==="tai"){
+   taiSum+=amt;
+   taiCount++;
+  }else if(b.choice==="xiu"){
+   xiuSum+=amt;
+   xiuCount++;
+  }
+ });
+
+ const locals=localRoundBots[String(roundId||"")]||[];
+ locals.forEach((b,idx)=>{
+  const key=b.uid||b.email||("loc_"+idx);
+  if(seen.has(key)) return;
+  const amt=Number(b.amount||0);
+  if(b.choice==="tai"){
+   taiSum+=amt;
+   taiCount++;
+  }else if(b.choice==="xiu"){
+   xiuSum+=amt;
+   xiuCount++;
+  }
+ });
+
+ $("poolTai").textContent=`${money(taiSum)} (${taiCount} người)`;
+ $("poolXiu").textContent=`${money(xiuSum)} (${xiuCount} người)`;
 }
 
 function listenRoundPools(roundId){
@@ -479,32 +521,59 @@ function listenRoundPools(roundId){
   return;
  }
 
+ updatePoolDisplay(roundId, []);
+
  const q=query(
   collection(db,"gameRooms","taixiu","bets"),
   where("roundId","==",String(roundId))
  );
 
  stopRoundBets=onSnapshot(q,snap=>{
-  let taiSum=0, taiCount=0, xiuSum=0, xiuCount=0;
-  snap.forEach(d=>{
-   const b=d.data();
-   const amt=Number(b.amount||0);
-   if(b.choice==="tai"){
-    taiSum+=amt;
-    taiCount++;
-   }else if(b.choice==="xiu"){
-    xiuSum+=amt;
-    xiuCount++;
-   }
-  });
-  $("poolTai").textContent=`${money(taiSum)} (${taiCount} người)`;
-  $("poolXiu").textContent=`${money(xiuSum)} (${xiuCount} người)`;
+  firestoreBetsBlocked=false;
+  const list=[];
+  snap.forEach(d=>list.push(d.data()));
+  updatePoolDisplay(roundId, list);
  },err=>{
+  firestoreBetsBlocked=true;
   console.error("Lỗi tải tổng cược phiên:",err);
+  updatePoolDisplay(roundId, []);
  });
 }
 
-// BOT CƯỢC & BOT CHAT CHẠY THEO TỪNG PHIÊN
+function renderChatList(items){
+ if(!items.length){
+  $("chatLog").textContent="Chưa có tin nhắn nào.";
+  return;
+ }
+ $("chatLog").innerHTML="";
+ items.forEach(m=>{
+  const line=document.createElement("div");
+  line.className="chat-line"+(m.isBot?" bot":"");
+  const name=document.createElement("b");
+  name.textContent=(m.isBot?"[BOT] ":"")+(m.sender||"Người chơi")+": ";
+  const text=document.createElement("span");
+  text.textContent=m.text||"";
+  line.append(name,text);
+  $("chatLog").appendChild(line);
+ });
+ $("chatLog").scrollTop=$("chatLog").scrollHeight;
+}
+
+function pushLocalChat(msgObj){
+ localChatMessages.push({
+  sender:msgObj.sender||"Người chơi",
+  text:msgObj.text||"",
+  isBot:Boolean(msgObj.isBot)
+ });
+ if(localChatMessages.length>35){
+  localChatMessages=localChatMessages.slice(-35);
+ }
+ if(firestoreChatBlocked){
+  renderChatList(localChatMessages);
+ }
+}
+
+// BOT CƯỢC (>10 TRIỆU) & BOT CHAT CHẠY THEO TỪNG PHIÊN
 async function seedRoundBotsAndChat(roundId, phase){
  if(!user || !roundId) return;
  const rKey=String(roundId);
@@ -512,25 +581,33 @@ async function seedRoundBotsAndChat(roundId, phase){
  if(phase==="open" && activeRoundSeeded!==rKey){
   activeRoundSeeded=rKey;
   const botCount=5+Math.floor(Math.random()*4);
-  const picks=[1000,5000,10000,20000,50000];
+  const created=[];
   for(let i=0;i<botCount;i++){
    const side=i%2===0?"tai":"xiu";
-   const amount=picks[Math.floor(Math.random()*picks.length)];
+   const amount=pickBotAmount();
    const name=BOT_NAMES[(Math.floor(Math.random()*BOT_NAMES.length)+i)%BOT_NAMES.length];
    const botUid=`bot_${rKey}_r_${i}`;
+   const item={
+    uid:botUid,
+    email:`${name}@bot.b59`,
+    choice:side,
+    amount,
+    isBot:true,
+    settled:false,
+    payout:0,
+    roundId:rKey
+   };
+   created.push(item);
    try{
     await setDoc(doc(db,"gameRooms","taixiu","bets",`${rKey}_${botUid}`),{
-     uid:botUid,
-     email:`${name}@bot.b59`,
-     choice:side,
-     amount,
-     isBot:true,
-     settled:false,
-     payout:0,
-     roundId:rKey,
+     ...item,
      createdAt:serverTimestamp()
     },{merge:true});
    }catch{}
+  }
+  localRoundBots[rKey]=created;
+  if(firestoreBetsBlocked && currentPoolRound===rKey){
+   updatePoolDisplay(rKey, []);
   }
  }
 
@@ -548,6 +625,7 @@ async function seedRoundBotsAndChat(roundId, phase){
  for(let i=0;i<msgCount;i++){
   const botName=BOT_NAMES[(Math.floor(Math.random()*BOT_NAMES.length)+i)%BOT_NAMES.length];
   const lineText=poolLines[(Math.floor(Math.random()*poolLines.length)+i)%poolLines.length];
+  pushLocalChat({ sender:botName, text:lineText, isBot:true });
   try{
    await addDoc(collection(db,"gameRooms","taixiu","chat"),{
     uid:`bot_round_${stepKey}_${i}`,
@@ -930,6 +1008,8 @@ function listenChat(){
   stopChat=null;
  }
 
+ renderChatList(localChatMessages);
+
  const q=query(
   collection(db,"gameRooms","taixiu","chat"),
   orderBy("createdAt","desc"),
@@ -937,30 +1017,17 @@ function listenChat(){
  );
 
  stopChat=onSnapshot(q,snap=>{
-  if(snap.empty){
-   $("chatLog").textContent="Chưa có tin nhắn nào.";
-   return;
-  }
+  firestoreChatBlocked=false;
   const items=[];
   snap.forEach(d=>{
    items.push(d.data());
   });
   items.reverse();
-
-  $("chatLog").innerHTML="";
-  items.forEach(m=>{
-   const line=document.createElement("div");
-   line.className="chat-line"+(m.isBot?" bot":"");
-   const name=document.createElement("b");
-   name.textContent=(m.isBot?"[BOT] ":"")+(m.sender||"Người chơi")+": ";
-   const text=document.createElement("span");
-   text.textContent=m.text||"";
-   line.append(name,text);
-   $("chatLog").appendChild(line);
-  });
-  $("chatLog").scrollTop=$("chatLog").scrollHeight;
+  renderChatList(items.length ? items : localChatMessages);
  },err=>{
-  $("chatLog").textContent="Lỗi chat: "+err.message;
+  firestoreChatBlocked=true;
+  console.error("Lỗi chat Firestore:",err);
+  renderChatList(localChatMessages);
  });
 }
 
@@ -973,17 +1040,19 @@ $("chatForm").onsubmit=async e=>{
  const txt=$("chatInput").value.trim();
  if(!txt) return;
  $("chatInput").value="";
+ const senderName=user.email ? user.email.split("@")[0] : "Người chơi";
+ pushLocalChat({ sender:senderName, text:txt, isBot:false });
  try{
   await addDoc(collection(db,"gameRooms","taixiu","chat"),{
    uid:user.uid,
-   sender:user.email ? user.email.split("@")[0] : "Người chơi",
+   sender:senderName,
    text:txt,
    isBot:false,
    roundId:room?.roundId ? String(room.roundId) : "",
    createdAt:serverTimestamp()
   });
  }catch(err){
-  status("Không gửi được tin nhắn: "+err.message);
+  console.error("Lỗi gửi chat Firestore:",err);
  }
 };
 
