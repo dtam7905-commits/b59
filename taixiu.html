@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#270400">
 <title>B59 CLUB - Tài Xỉu</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#210400;color:#fff;font-family:Arial,sans-serif;padding-bottom:25px}
@@ -36,15 +37,22 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .quick button{padding:11px 3px;background:#720b04;border:1px solid #c18b31;border-radius:7px;color:#ffe7a3;font-weight:bold}
 input{width:100%;padding:13px;background:#fff;color:#222;border:1px solid #bd8b43;border-radius:8px;font-size:16px;margin:12px 0}
 .primary{width:100%;padding:15px;background:linear-gradient(#f4d16a,#b47716);border:1px solid #ffe18b;border-radius:9px;color:#3e1000;font-size:16px;font-weight:900}
-.status{text-align:center;color:#ffe28a;min-height:24px;margin:12px 0 0;font-size:13px}
+.status{text-align:center;color:#ffe28a;min-height:24px;margin:12px 0 0;font-size:13px;overflow-wrap:anywhere}
 .result{background:#380500;border:1px solid #a36b24;border-radius:10px;margin-top:15px;padding:13px}
 .result h3{color:#ffdf61;margin:0 0 10px}
 .history{font-size:13px;color:#f0d5ac;line-height:1.9}
 .back{display:block;text-align:center;margin:20px;color:#ffdf70;text-decoration:none}
 .notice{font-size:11px;color:#d5b69a;line-height:1.5;text-align:center;margin-top:20px}
-@media(max-width:520px){.wrap{padding:10px}.table{padding:17px 9px;border-width:5px}.die{width:65px;height:65px;font-size:38px}.dice-area{gap:12px}.choice{font-size:20px;padding:16px 5px}}
+@media(max-width:520px){
+ .wrap{padding:10px}
+ .table{padding:17px 9px;border-width:5px}
+ .die{width:65px;height:65px;font-size:38px}
+ .dice-area{gap:12px}
+ .choice{font-size:20px;padding:16px 5px}
+}
 </style>
 </head>
+
 <body>
 <header class="top">
  <div class="logo">♠ B59 CLUB</div>
@@ -52,6 +60,7 @@ input{width:100%;padding:13px;background:#fff;color:#222;border:1px solid #bd8b4
 </header>
 
 <main class="wrap">
+
  <section class="balance">
   <div>SỐ DƯ TÀI KHOẢN</div>
   <strong id="balance">Đang tải...</strong>
@@ -61,31 +70,52 @@ input{width:100%;padding:13px;background:#fff;color:#222;border:1px solid #bd8b4
  <p class="sub">BÀN XÚC XẮC B59 CLUB</p>
 
  <section class="table">
-  <div class="timer">THỜI GIAN PHIÊN <b id="timer">--</b></div>
+  <div class="timer">
+   THỜI GIAN PHIÊN
+   <b id="timer">--</b>
+  </div>
+
   <div class="dice-area">
    <div class="die" id="d1">⚀</div>
    <div class="die" id="d2">⚁</div>
    <div class="die" id="d3">⚂</div>
   </div>
+
   <div class="total" id="total">ĐANG KẾT NỐI...</div>
  </section>
 
  <div class="choices">
-  <button class="choice" id="tai">TÀI<small>Tổng điểm từ 11 đến 17</small></button>
-  <button class="choice" id="xiu">XỈU<small>Tổng điểm từ 4 đến 10</small></button>
+  <button class="choice" id="tai">
+   TÀI
+   <small>Tổng điểm từ 11 đến 17</small>
+  </button>
+
+  <button class="choice" id="xiu">
+   XỈU
+   <small>Tổng điểm từ 4 đến 10</small>
+  </button>
  </div>
 
  <section class="betbox">
   <h3>💰 CHỌN ĐIỂM CƯỢC</h3>
+
   <div class="quick">
    <button data-bet="1000">1.000</button>
    <button data-bet="5000">5.000</button>
    <button data-bet="10000">10.000</button>
    <button data-bet="50000">50.000</button>
   </div>
-  <input id="bet" type="number" min="1" placeholder="Nhập số điểm muốn cược">
-  <button class="primary" id="place">XÁC NHẬN ĐẶT CƯỢC</button>
-  <div class="status" id="status">Đang kết nối phiên chung...</div>
+
+  <input id="bet" type="number" min="1"
+   placeholder="Nhập số điểm muốn cược">
+
+  <button class="primary" id="place">
+   XÁC NHẬN ĐẶT CƯỢC
+  </button>
+
+  <div class="status" id="status">
+   Đang kết nối phiên chung...
+  </div>
  </section>
 
  <section class="result">
@@ -94,18 +124,36 @@ input{width:100%;padding:13px;background:#fff;color:#222;border:1px solid #bd8b4
  </section>
 
  <a class="back" href="sanh.html">⌂ TRỞ VỀ SẢNH B59</a>
- <p class="notice">Điểm ảo giải trí. Phiên, kết quả và lịch sử được đọc từ Firestore. Bản này chưa quyết toán số dư.</p>
+
+ <p class="notice">
+  Điểm ảo giải trí. Phiên, kết quả và lịch sử được đọc từ Firestore.
+  Bản này chưa quyết toán số dư.
+ </p>
+
 </main>
 
 <script type="module">
+
 import {
- auth, db, onAuthStateChanged, doc, getDoc,
- collection, addDoc, onSnapshot, query, orderBy, limit,
+ auth,
+ db,
+ onAuthStateChanged,
+ doc,
+ getDoc,
+ collection,
+ addDoc,
+ onSnapshot,
+ query,
+ where,
+ orderBy,
+ limit,
  serverTimestamp
 } from "./firebase.js";
 
 const $ = id => document.getElementById(id);
+
 const faces = ["","⚀","⚁","⚂","⚃","⚄","⚅"];
+
 let user = null;
 let room = null;
 let selected = "";
@@ -115,183 +163,397 @@ let stopHistory = null;
 let stopMyBet = null;
 let timerLoop = null;
 let balance = 0;
+let currentBetRound = "";
 
 function money(n){
  return Math.floor(Number(n)||0).toLocaleString("vi-VN")+"đ";
 }
-function status(t){$("status").textContent=t;}
+
+function status(t){
+ $("status").textContent=t;
+}
+
 function choose(type){
- if(!room || room.status!=="open") return;
+
+ if(!user){
+  status("Bạn cần đăng nhập trước.");
+  return;
+ }
+
+ if(!room || room.status!=="open"){
+  status("Phiên hiện không nhận cược.");
+  return;
+ }
+
  selected=type;
+
  $("tai").classList.toggle("active",type==="tai");
  $("xiu").classList.toggle("active",type==="xiu");
+
  status("Đã chọn "+type.toUpperCase()+". Nhập điểm cược.");
 }
+
 $("tai").onclick=()=>choose("tai");
 $("xiu").onclick=()=>choose("xiu");
+
 document.querySelectorAll("[data-bet]").forEach(b=>{
- b.onclick=()=>$("bet").value=b.dataset.bet;
+ b.onclick=()=>{
+  $("bet").value=b.dataset.bet;
+ };
 });
 
 async function loadBalance(){
+
  if(!user) return;
+
  const snap=await getDoc(doc(db,"users",user.uid));
+
  if(!snap.exists()){
   $("balance").textContent="Chưa có tài khoản";
   return;
  }
+
  balance=Number(snap.data().balance||0);
+
  $("balance").textContent=money(balance);
 }
 
 function listenMyBet(roundId){
- if(stopMyBet) stopMyBet();
+
+ if(stopMyBet){
+  stopMyBet();
+  stopMyBet=null;
+ }
+
  myBet=null;
+ currentBetRound=String(roundId||"");
+
+ $("bet").disabled=false;
+ $("place").disabled=true;
+
  if(!user || !roundId) return;
+
+ // Chỉ truy vấn cược của chính người đang đăng nhập.
  const q=query(
   collection(db,"gameRooms","taixiu","bets"),
-  orderBy("createdAt","desc"),
-  limit(100)
+  where("uid","==",user.uid),
+  where("roundId","==",String(roundId))
  );
- // Rules chỉ cho phép người chơi đọc cược của chính mình.
+
  stopMyBet=onSnapshot(q,snap=>{
+
   myBet=null;
+
   snap.forEach(d=>{
-   const x=d.data();
-   if(x.uid===user.uid && x.roundId===roundId) myBet=x;
+   myBet=d.data();
   });
+
   if(myBet){
+
    selected=myBet.choice;
+
    $("tai").classList.toggle("active",selected==="tai");
    $("xiu").classList.toggle("active",selected==="xiu");
+
    $("bet").value=myBet.amount;
    $("bet").disabled=true;
    $("place").disabled=true;
-   status("Bạn đã đặt "+money(myBet.amount)+" vào "+myBet.choice.toUpperCase()+".");
+
+   status(
+    "Bạn đã đặt "+money(myBet.amount)+
+    " vào "+myBet.choice.toUpperCase()+"."
+   );
+
   }else{
+
    $("bet").disabled=false;
    $("place").disabled=room?.status!=="open";
+
   }
- },err=>status("Lỗi đọc cược: "+err.message));
+
+ },err=>{
+
+  status("Lỗi đọc cược: "+err.message);
+  console.error("Lỗi đọc cược:",err);
+
+ });
 }
 
 function showRoom(data){
+
  room=data;
+
  if(!data){
+
   $("total").textContent="CHƯA CÓ PHIÊN";
   $("timer").textContent="--";
   $("place").disabled=true;
+  $("tai").disabled=true;
+  $("xiu").disabled=true;
+
   status("Đang chờ Admin mở phiên Tài Xỉu.");
+
+  listenMyBet(null);
+
   return;
  }
 
  const roundId=String(data.roundId||"");
- $("total").textContent=data.status==="open"
-  ? "ĐANG MỞ PHIÊN "+roundId
-  : data.status==="rolling" ? "ĐANG LẮC XÚC XẮC..." :
-  data.result ? "KẾT QUẢ: "+data.total+" ĐIỂM — "+data.result.toUpperCase()
-  : "PHIÊN ĐÃ ĐÓNG";
+
+ $("total").textContent=
+  data.status==="open"
+   ? "ĐANG MỞ PHIÊN "+roundId
+   : data.status==="rolling"
+    ? "ĐANG LẮC XÚC XẮC..."
+    : data.result
+     ? "KẾT QUẢ: "+data.total+" ĐIỂM — "+data.result.toUpperCase()
+     : "PHIÊN ĐÃ ĐÓNG";
 
  if(Array.isArray(data.dice) && data.dice.length===3){
-  data.dice.forEach((v,i)=>$("d"+(i+1)).textContent=faces[v]||"⚀");
+
+  data.dice.forEach((v,i)=>{
+   $( "d"+(i+1) ).textContent=faces[Number(v)]||"⚀";
+  });
+
  }else{
-  ["d1","d2","d3"].forEach((id,i)=>$(id).textContent=faces[i+1]);
+
+  ["d1","d2","d3"].forEach((id,i)=>{
+   $(id).textContent=faces[i+1];
+  });
+
  }
 
- $("place").disabled=data.status!=="open";
  $("tai").disabled=data.status!=="open";
  $("xiu").disabled=data.status!=="open";
 
- if(data.status==="open") status("Phiên đang mở. Hãy chọn Tài hoặc Xỉu.");
- else if(data.status==="rolling") status("Đang chờ Admin công bố kết quả.");
- else status("Phiên đã kết thúc.");
+ if(data.status==="open"){
+  status("Phiên đang mở. Hãy chọn Tài hoặc Xỉu.");
+ }else if(data.status==="rolling"){
+  status("Đang chờ Admin công bố kết quả.");
+ }else{
+  status("Phiên đã kết thúc.");
+ }
 
- listenMyBet(roundId);
+ // Chỉ tạo listener cược mới khi đổi phiên.
+ if(currentBetRound!==roundId){
+  listenMyBet(roundId);
+ }else{
+  $("place").disabled=data.status!=="open" || !!myBet;
+ }
 }
 
 function listenTimer(){
+
  if(timerLoop) clearInterval(timerLoop);
+
  timerLoop=setInterval(()=>{
-  if(!room || room.status!=="open" || !room.endsAt) {
+
+  if(!room || room.status!=="open" || !room.endsAt){
    $("timer").textContent="--";
    return;
   }
-  const end=typeof room.endsAt.toMillis==="function"
-   ? room.endsAt.toMillis()
-   : Number(room.endsAt);
+
+  let end;
+
+  if(typeof room.endsAt.toMillis==="function"){
+   end=room.endsAt.toMillis();
+  }else{
+   end=Number(room.endsAt);
+  }
+
+  if(!Number.isFinite(end)){
+   $("timer").textContent="--";
+   return;
+  }
+
   const left=Math.max(0,Math.ceil((end-Date.now())/1000));
+
   $("timer").textContent=left;
+
+  if(left===0){
+   $("place").disabled=true;
+   status("Đã hết thời gian đặt cược. Chờ Admin công bố kết quả.");
+  }
+
  },250);
 }
 
 function listenHistory(){
+
+ if(stopHistory){
+  stopHistory();
+  stopHistory=null;
+ }
+
  const q=query(
   collection(db,"gameRooms","taixiu","rounds"),
   orderBy("createdAt","desc"),
   limit(10)
  );
+
  stopHistory=onSnapshot(q,snap=>{
+
   if(snap.empty){
    $("history").textContent="Chưa có phiên nào.";
    return;
   }
+
   $("history").innerHTML="";
+
   snap.forEach(d=>{
+
    const x=d.data();
    const div=document.createElement("div");
-   div.textContent="Phiên "+(x.roundId||d.id)+": "+
+
+   div.textContent=
+    "Phiên "+(x.roundId||d.id)+": "+
     (Array.isArray(x.dice)?x.dice.join(" - "):"--")+
-    " = "+(x.total??"--")+" · "+(x.result||"chưa có").toUpperCase();
+    " = "+(x.total??"--")+
+    " · "+(x.result||"chưa có").toUpperCase();
+
    $("history").appendChild(div);
+
   });
- },err=>{$("history").textContent="Lỗi lịch sử: "+err.message;});
+
+ },err=>{
+
+  $("history").textContent="Lỗi lịch sử: "+err.message;
+  console.error("Lỗi lịch sử:",err);
+
+ });
 }
 
 $("place").onclick=async()=>{
- if(!user){status("Bạn cần đăng nhập tại sảnh trước.");return;}
- if(!room || room.status!=="open"){status("Phiên hiện không nhận cược.");return;}
- if(myBet){status("Bạn đã đặt cược phiên này rồi.");return;}
- if(!selected){status("Vui lòng chọn Tài hoặc Xỉu.");return;}
+
+ if(!user){
+  status("Bạn cần đăng nhập tại sảnh trước.");
+  return;
+ }
+
+ if(!room || room.status!=="open"){
+  status("Phiên hiện không nhận cược.");
+  return;
+ }
+
+ if(myBet){
+  status("Bạn đã đặt cược phiên này rồi.");
+  return;
+ }
+
+ if(!selected){
+  status("Vui lòng chọn Tài hoặc Xỉu.");
+  return;
+ }
 
  const amount=Math.floor(Number($("bet").value));
- if(!Number.isSafeInteger(amount)||amount<=0){status("Số điểm cược không hợp lệ.");return;}
- if(amount>balance){status("Số dư hiện tại không đủ.");return;}
+
+ if(!Number.isSafeInteger(amount)||amount<=0){
+  status("Số điểm cược không hợp lệ.");
+  return;
+ }
+
+ if(amount>balance){
+  status("Số dư hiện tại không đủ.");
+  return;
+ }
 
  $("place").disabled=true;
+
  try{
-  await addDoc(collection(db,"gameRooms","taixiu","bets"),{
-   uid:user.uid,
-   email:user.email||"",
-   choice:selected,
-   amount,
-   roundId:String(room.roundId),
-   createdAt:serverTimestamp()
-  });
+
+  await addDoc(
+   collection(db,"gameRooms","taixiu","bets"),
+   {
+    uid:user.uid,
+    email:user.email||"",
+    choice:selected,
+    amount:amount,
+    roundId:String(room.roundId),
+    createdAt:serverTimestamp()
+   }
+  );
+
   status("Đã ghi nhận cược trên Firestore.");
+
  }catch(e){
+
   status("Không đặt được cược: "+e.message);
+  console.error("Lỗi đặt cược:",e);
+
   $("place").disabled=false;
+
  }
+
 };
 
 onAuthStateChanged(auth,async current=>{
+
  user=current;
+
+ if(stopRoom){
+  stopRoom();
+  stopRoom=null;
+ }
+
+ if(stopHistory){
+  stopHistory();
+  stopHistory=null;
+ }
+
+ if(stopMyBet){
+  stopMyBet();
+  stopMyBet=null;
+ }
+
+ currentBetRound="";
+ myBet=null;
+ room=null;
+
  if(!user){
-  $("balance").textContent="0đ";
-  status("Vui lòng đăng nhập ở sảnh B59 trước khi chơi.");
+
+  $("balance").textContent="Chưa đăng nhập";
+  $("timer").textContent="--";
+  $("total").textContent="VUI LÒNG ĐĂNG NHẬP";
   $("place").disabled=true;
+
+  status("Hãy đăng nhập tài khoản tại sảnh B59 CLUB.");
+
   return;
  }
+
+ status("Đang kết nối Firebase...");
+
  try{
+
   await loadBalance();
-  if(stopRoom) stopRoom();
-  stopRoom=onSnapshot(doc(db,"gameRooms","taixiu"),snap=>{
-   showRoom(snap.exists()?snap.data():null);
-  },err=>status("Lỗi phiên: "+err.message));
+
+  stopRoom=onSnapshot(
+   doc(db,"gameRooms","taixiu"),
+
+   snap=>{
+    showRoom(snap.exists()?snap.data():null);
+   },
+
+   err=>{
+    $("total").textContent="LỖI KẾT NỐI PHIÊN";
+    status("Lỗi phiên Firestore: "+err.message);
+    console.error(err);
+   }
+  );
+
   listenHistory();
   listenTimer();
- }catch(e){status("Lỗi kết nối: "+e.message);}
+
+ }catch(e){
+
+  $("total").textContent="KẾT NỐI THẤT BẠI";
+  status("Lỗi Firebase: "+e.message);
+  console.error(e);
+
+ }
+
 });
+
 </script>
 </body>
 </html>
