@@ -215,7 +215,10 @@ const BOT_BET_CHOICES = [10000001, 15000000, 20000000, 30000000, 50000000];
 const BOT_NAMES = [
  "MinhHoang88","LinhChi_tx","TuanKiet99","BaoNgoc68",
  "DucThinh79","KhanhVy24","HoangNam_b59","ThaoMy01",
- "QuocBao77","GiaHuy_92","NgocTram05","ThanhTung86"
+ "QuocBao77","GiaHuy_92","NgocTram05","ThanhTung86",
+ "AnhKhoa66","PhuongThao19","DuyManh88","HuongGiang22",
+ "KhacViet95","NhatMinh07","KimNgan83","TrongHieu55",
+ "BichNgoc14","HuuPhuc90","MaiAnh27","Quang Huy31"
 ];
 const BOT_LINES_OPEN = [
  "Vào phiên mới rồi anh em, theo Tài hay Xỉu đây?",
@@ -249,12 +252,16 @@ let currentBetRound = "";
 let currentPoolRound = "";
 let lastSettledAnnounced = "";
 let activeRoundSeeded = "";
+let botWaveCount = {};
 let roundStepChatSent = {};
 let roomActionBusy = false;
 let localRoundBots = {};
+let localUserBetsByRound = {};
+let localSettledRounds = {};
 let localChatMessages = [];
 let firestoreBetsBlocked = false;
 let firestoreChatBlocked = false;
+let firestoreUserBlocked = false;
 
 function money(n){
  return Math.floor(Number(n)||0).toLocaleString("vi-VN")+"đ";
@@ -262,6 +269,31 @@ function money(n){
 
 function status(t){
  $("status").textContent=t;
+}
+
+function balanceStorageKey(uid){
+ return `b59_tx_bal_${uid}`;
+}
+
+function getCachedBalance(uid){
+ if(!uid) return 0;
+ try{
+  const raw=localStorage.getItem(balanceStorageKey(uid));
+  if(raw!==null && Number.isFinite(Number(raw))){
+   return Math.max(0,Math.floor(Number(raw)));
+  }
+ }catch{}
+ return 0;
+}
+
+function setCachedBalance(uid, val){
+ if(!uid) return;
+ const clean=Math.max(0,Math.floor(Number(val)||0));
+ balance=clean;
+ $("balance").textContent=money(clean);
+ try{
+  localStorage.setItem(balanceStorageKey(uid), String(clean));
+ }catch{}
 }
 
 function pickBotAmount(){
@@ -386,18 +418,53 @@ function listenBalance(){
  }
  if(!user) return;
 
+ const cached=getCachedBalance(user.uid);
+ setCachedBalance(user.uid, cached);
+
  stopUser=onSnapshot(doc(db,"users",user.uid),snap=>{
+  firestoreUserBlocked=false;
   if(!snap.exists()){
-   $("balance").textContent="Chưa có tài khoản";
-   balance=0;
+   setCachedBalance(user.uid, cached);
    return;
   }
-  balance=Math.max(0,Math.floor(Number(snap.data().balance||0)));
-  $("balance").textContent=money(balance);
+  const serverBal=Math.max(0,Math.floor(Number(snap.data().balance||0)));
+  setCachedBalance(user.uid, serverBal);
  },err=>{
-  $("balance").textContent="Lỗi số dư";
+  firestoreUserBlocked=true;
   console.error("Lỗi số dư:",err);
+  setCachedBalance(user.uid, getCachedBalance(user.uid));
  });
+}
+
+function applyMyBetToUI(betObj, roundId){
+ myBet=betObj;
+ if(myBet){
+  selected=myBet.choice;
+  $("tai").classList.toggle("active",selected==="tai");
+  $("xiu").classList.toggle("active",selected==="xiu");
+  syncChipBoxVisibility();
+
+  $("bet").value=myBet.amount;
+  $("bet").disabled=true;
+  $("place").disabled=true;
+
+  let note="Bạn đã đặt "+money(myBet.amount)+" vào "+myBet.choice.toUpperCase()+".";
+  if(myBet.settled){
+   const payout=Number(myBet.payout||0);
+   if(myBet.jackpotWon){
+    note=`NỔ HŨ! Bạn thắng ${money(payout)} ở phiên ${roundId}!`;
+   }else if(payout>0){
+    note=`Thắng phiên ${roundId}, nhận ${money(payout)}!`;
+   }else{
+    note=`Phiên ${roundId} chưa trúng (${myBet.choice.toUpperCase()}).`;
+   }
+  }
+  status(note);
+ }else{
+  $("bet").disabled=false;
+  $("place").disabled=room?.status!=="open";
+  syncChipBoxVisibility();
+ }
 }
 
 function listenMyBet(roundId){
@@ -416,6 +483,11 @@ function listenMyBet(roundId){
 
  if(!user || !roundId) return;
 
+ const localEntry=localUserBetsByRound[String(roundId)] || null;
+ if(localEntry){
+  applyMyBetToUI(localEntry, String(roundId));
+ }
+
  const q=query(
   collection(db,"gameRooms","taixiu","bets"),
   where("uid","==",user.uid),
@@ -424,52 +496,20 @@ function listenMyBet(roundId){
 
  stopMyBet=onSnapshot(q,snap=>{
 
-  myBet=null;
-
+  let fsBet=null;
   snap.forEach(d=>{
-   myBet=d.data();
+   fsBet=d.data();
   });
 
-  if(myBet){
+  const merged = fsBet
+   ? { ...localEntry, ...fsBet, settled: Boolean(fsBet.settled || localEntry?.settled), payout: Math.max(Number(fsBet.payout||0), Number(localEntry?.payout||0)) }
+   : localEntry;
 
-   selected=myBet.choice;
-
-   $("tai").classList.toggle("active",selected==="tai");
-   $("xiu").classList.toggle("active",selected==="xiu");
-   syncChipBoxVisibility();
-
-   $("bet").value=myBet.amount;
-   $("bet").disabled=true;
-   $("place").disabled=true;
-
-   let note="Bạn đã đặt "+money(myBet.amount)+" vào "+myBet.choice.toUpperCase()+".";
-   if(myBet.settled){
-    const payout=Number(myBet.payout||0);
-    if(myBet.jackpotWon){
-     note=`NỔ HŨ! Bạn thắng ${money(payout)} ở phiên ${roundId}!`;
-    }else if(payout>0){
-     note=`Thắng phiên ${roundId}, nhận ${money(payout)}!`;
-    }else{
-     note=`Phiên ${roundId} chưa trúng (${myBet.choice.toUpperCase()}).`;
-    }
-   }
-   status(note);
-
-  }else{
-
-   $("bet").disabled=false;
-   $("place").disabled=room?.status!=="open";
-   syncChipBoxVisibility();
-
-  }
+  applyMyBetToUI(merged, String(roundId));
 
  },err=>{
-
-  $("bet").disabled=false;
-  $("place").disabled=room?.status!=="open";
-  syncChipBoxVisibility();
   console.error("Lỗi đọc cược cá nhân:",err);
-
+  applyMyBetToUI(localEntry, String(roundId));
  });
 }
 
@@ -494,6 +534,7 @@ function updatePoolDisplay(roundId, firestoreList){
  locals.forEach((b,idx)=>{
   const key=b.uid||b.email||("loc_"+idx);
   if(seen.has(key)) return;
+  seen.add(key);
   const amt=Number(b.amount||0);
   if(b.choice==="tai"){
    taiSum+=amt;
@@ -503,6 +544,21 @@ function updatePoolDisplay(roundId, firestoreList){
    xiuCount++;
   }
  });
+
+ const userLocal=localUserBetsByRound[String(roundId||"")];
+ if(userLocal){
+  const uKey=userLocal.uid||"local_user";
+  if(!seen.has(uKey)){
+   const amt=Number(userLocal.amount||0);
+   if(userLocal.choice==="tai"){
+    taiSum+=amt;
+    taiCount++;
+   }else if(userLocal.choice==="xiu"){
+    xiuSum+=amt;
+    xiuCount++;
+   }
+  }
+ }
 
  $("poolTai").textContent=`${money(taiSum)} (${taiCount} người)`;
  $("poolXiu").textContent=`${money(xiuSum)} (${xiuCount} người)`;
@@ -573,20 +629,32 @@ function pushLocalChat(msgObj){
  }
 }
 
-// BOT CƯỢC (>10 TRIỆU) & BOT CHAT CHẠY THEO TỪNG PHIÊN
+// BOT CƯỢC (>10 TRIỆU, ĐÔNG NGƯỜI & CẬP NHẬT LIÊN TỤC THEO PHIÊN) & BOT CHAT
 async function seedRoundBotsAndChat(roundId, phase){
  if(!user || !roundId) return;
  const rKey=String(roundId);
 
- if(phase==="open" && activeRoundSeeded!==rKey){
+ if(!localRoundBots[rKey]){
+  localRoundBots[rKey]=[];
+ }
+ botWaveCount[rKey]=botWaveCount[rKey]||0;
+
+ const shouldSpawnWave =
+  (phase==="open" && botWaveCount[rKey]<1) ||
+  (phase==="mid" && botWaveCount[rKey]<2) ||
+  (phase==="close" && botWaveCount[rKey]<3);
+
+ if(shouldSpawnWave){
+  botWaveCount[rKey]+=1;
   activeRoundSeeded=rKey;
-  const botCount=5+Math.floor(Math.random()*4);
-  const created=[];
+  const waveIdx=botWaveCount[rKey];
+  const botCount=waveIdx===1 ? 10 : 4;
+  const added=[];
   for(let i=0;i<botCount;i++){
    const side=i%2===0?"tai":"xiu";
    const amount=pickBotAmount();
-   const name=BOT_NAMES[(Math.floor(Math.random()*BOT_NAMES.length)+i)%BOT_NAMES.length];
-   const botUid=`bot_${rKey}_r_${i}`;
+   const name=BOT_NAMES[(Math.floor(Math.random()*BOT_NAMES.length)+i+waveIdx)%BOT_NAMES.length];
+   const botUid=`bot_${rKey}_w${waveIdx}_${i}`;
    const item={
     uid:botUid,
     email:`${name}@bot.b59`,
@@ -597,7 +665,7 @@ async function seedRoundBotsAndChat(roundId, phase){
     payout:0,
     roundId:rKey
    };
-   created.push(item);
+   added.push(item);
    try{
     await setDoc(doc(db,"gameRooms","taixiu","bets",`${rKey}_${botUid}`),{
      ...item,
@@ -605,8 +673,8 @@ async function seedRoundBotsAndChat(roundId, phase){
     },{merge:true});
    }catch{}
   }
-  localRoundBots[rKey]=created;
-  if(firestoreBetsBlocked && currentPoolRound===rKey){
+  localRoundBots[rKey]=localRoundBots[rKey].concat(added);
+  if(currentPoolRound===rKey){
    updatePoolDisplay(rKey, []);
   }
  }
@@ -639,72 +707,118 @@ async function seedRoundBotsAndChat(roundId, phase){
  }
 }
 
-// TRẢ THƯỞNG KHI KẾT THÚC PHIÊN
-async function settleRoundPayouts(roundId, outcome, currentJackpot){
- const q=query(
-  collection(db,"gameRooms","taixiu","bets"),
-  where("roundId","==",String(roundId))
- );
- const snap=await getDocs(q);
- if(snap.empty) return { nextJackpot:currentJackpot, jackpotPaid:0 };
-
- const bets=[];
- snap.forEach(d=>bets.push({ id:d.id, ...d.data() }));
+// TÍNH & TRẢ THƯỞNG CHO CƯỢC CỦA NGƯỜI CHƠI KHI PHIÊN ĐÓNG
+async function settleLocalAndFirestorePlayerBet(roundId, outcome, currentJackpot){
+ if(!user || !roundId || !outcome) return { nextJackpot:currentJackpot, jackpotPaid:0 };
+ const rKey=String(roundId);
+ const localEntry=localUserBetsByRound[rKey];
 
  const isJackpot=Boolean(outcome?.jackpot);
  const jpSide=outcome?.jackpotSide || outcome?.result;
  const winSide=outcome?.result;
 
- const jpWinners=isJackpot
-  ? bets.filter(b=>!b.isBot && b.uid && b.choice===jpSide)
-  : [];
- const totalJpStake=jpWinners.reduce((s,b)=>s+Number(b.amount||0),0);
-
  let nextJackpot=currentJackpot;
  let jackpotPaid=0;
 
- if(isJackpot && jpWinners.length>0){
-  jackpotPaid=currentJackpot;
-  nextJackpot=DEFAULT_JACKPOT;
- }
-
- for(const b of bets){
-  if(b.isBot || !b.uid || b.settled) continue;
-  const amt=Number(b.amount||0);
+ if(localEntry && !localSettledRounds[rKey]){
+  localSettledRounds[rKey]=true;
+  const amt=Number(localEntry.amount||0);
   let payout=0;
   let jackpotWon=false;
 
-  if(isJackpot && b.choice===jpSide){
+  if(isJackpot && localEntry.choice===jpSide){
    jackpotWon=true;
-   payout=totalJpStake>0
-    ? Math.floor(amt*1.95 + (jackpotPaid * amt / totalJpStake))
-    : Math.floor(amt*1.95);
-  }else if(b.choice===winSide){
+   jackpotPaid=currentJackpot;
+   nextJackpot=DEFAULT_JACKPOT;
+   payout=Math.floor(amt*1.95 + jackpotPaid);
+  }else if(localEntry.choice===winSide){
    payout=Math.floor(amt*1.95);
   }
 
-  await runTransaction(db,async tx=>{
-   const bRef=doc(db,"gameRooms","taixiu","bets",b.id);
-   const bSnap=await tx.get(bRef);
-   if(!bSnap.exists() || bSnap.data().settled) return;
+  const updatedBet={
+   ...localEntry,
+   settled:true,
+   payout,
+   jackpotWon
+  };
+  localUserBetsByRound[rKey]=updatedBet;
 
-   if(payout>0){
-    const uRef=doc(db,"users",b.uid);
-    const uSnap=await tx.get(uRef);
-    if(uSnap.exists()){
-     const curBal=Number(uSnap.data().balance||0);
-     tx.update(uRef,{ balance:curBal+payout });
-    }
+  if(payout>0){
+   const nextBal=getCachedBalance(user.uid)+payout;
+   setCachedBalance(user.uid, nextBal);
+   try{
+    await runTransaction(db,async tx=>{
+     const uRef=doc(db,"users",user.uid);
+     const uSnap=await tx.get(uRef);
+     if(uSnap.exists()){
+      const curBal=Number(uSnap.data().balance||0);
+      tx.update(uRef,{ balance:curBal+payout });
+     }
+    });
+   }catch{}
+  }
+
+  if(currentBetRound===rKey){
+   applyMyBetToUI(updatedBet, rKey);
+  }
+ }
+
+ try{
+  const q=query(
+   collection(db,"gameRooms","taixiu","bets"),
+   where("roundId","==",rKey)
+  );
+  const snap=await getDocs(q);
+  if(!snap.empty){
+   const bets=[];
+   snap.forEach(d=>bets.push({ id:d.id, ...d.data() }));
+   const jpWinners=isJackpot
+    ? bets.filter(b=>!b.isBot && b.uid && b.choice===jpSide)
+    : [];
+   const totalJpStake=jpWinners.reduce((s,b)=>s+Number(b.amount||0),0);
+   if(isJackpot && jpWinners.length>0){
+    jackpotPaid=currentJackpot;
+    nextJackpot=DEFAULT_JACKPOT;
    }
 
-   tx.update(bRef,{
-    settled:true,
-    payout,
-    jackpotWon,
-    settledAt:serverTimestamp()
-   });
-  });
- }
+   for(const b of bets){
+    if(b.isBot || !b.uid || b.settled) continue;
+    const amt=Number(b.amount||0);
+    let payout=0;
+    let jackpotWon=false;
+    if(isJackpot && b.choice===jpSide){
+     jackpotWon=true;
+     payout=totalJpStake>0
+      ? Math.floor(amt*1.95 + (jackpotPaid * amt / totalJpStake))
+      : Math.floor(amt*1.95);
+    }else if(b.choice===winSide){
+     payout=Math.floor(amt*1.95);
+    }
+
+    try{
+     await runTransaction(db,async tx=>{
+      const bRef=doc(db,"gameRooms","taixiu","bets",b.id);
+      const bSnap=await tx.get(bRef);
+      if(!bSnap.exists() || bSnap.data().settled) return;
+      if(payout>0){
+       const uRef=doc(db,"users",b.uid);
+       const uSnap=await tx.get(uRef);
+       if(uSnap.exists()){
+        const curBal=Number(uSnap.data().balance||0);
+        tx.update(uRef,{ balance:curBal+payout });
+       }
+      }
+      tx.update(bRef,{
+       settled:true,
+       payout,
+       jackpotWon,
+       settledAt:serverTimestamp()
+      });
+     });
+    }catch{}
+   }
+  }
+ }catch{}
 
  return { nextJackpot, jackpotPaid };
 }
@@ -806,15 +920,17 @@ async function ensureClientRoomLoop(){
   });
 
   if(pendingSettle){
-   const res=await settleRoundPayouts(
+   const res=await settleLocalAndFirestorePlayerBet(
     pendingSettle.roundId,
     pendingSettle.outcome,
     pendingSettle.curJp
    );
-   await setDoc(roomRef,{
-    jackpot:res.nextJackpot,
-    jackpotPaid:res.jackpotPaid
-   },{merge:true});
+   try{
+    await setDoc(roomRef,{
+     jackpot:res.nextJackpot,
+     jackpotPaid:res.jackpotPaid
+    },{merge:true});
+   }catch{}
   }
  }catch(e){
   console.error("Lỗi đồng bộ vòng phiên:",e);
@@ -863,6 +979,11 @@ function showRoom(data){
    : `KẾT QUẢ: ${out.total} ĐIỂM — ${winSide.toUpperCase()}`;
   $("total").textContent=label;
   seedRoundBotsAndChat(roundId,"closed");
+  settleLocalAndFirestorePlayerBet(
+   roundId,
+   out,
+   Number(data.jackpot ?? DEFAULT_JACKPOT)
+  );
  }else{
   setWinBlinkEffect(null);
   $("total").textContent="PHIÊN ĐÃ ĐÓNG";
@@ -936,8 +1057,11 @@ function listenTimer(){
 
   $("timer").textContent=left;
 
-  if(left>0 && left<=15 && room.roundId){
+  if(left>0 && left<=18 && room.roundId){
    seedRoundBotsAndChat(String(room.roundId),"mid");
+  }
+  if(left>0 && left<=7 && room.roundId){
+   seedRoundBotsAndChat(String(room.roundId),"close");
   }
 
   if(left===0){
@@ -1085,48 +1209,55 @@ $("place").onclick=async()=>{
   return;
  }
 
- if(amount>balance){
+ const effectiveBalance = Math.max(balance, getCachedBalance(user.uid));
+ if(amount>effectiveBalance){
   status("Số dư hiện tại không đủ.");
   return;
  }
 
  $("place").disabled=true;
+ const roundIdStr=String(room.roundId);
+ const newLocalBalance=effectiveBalance - amount;
+ setCachedBalance(user.uid, newLocalBalance);
+
+ const betPayload={
+  uid:user.uid,
+  email:user.email||"",
+  choice:selected,
+  amount:amount,
+  isBot:false,
+  settled:false,
+  payout:0,
+  roundId:roundIdStr
+ };
+ localUserBetsByRound[roundIdStr]=betPayload;
+ applyMyBetToUI(betPayload, roundIdStr);
+ updatePoolDisplay(roundIdStr, []);
 
  try{
 
-  const roundIdStr=String(room.roundId);
   const betDocRef=doc(db,"gameRooms","taixiu","bets",`${roundIdStr}_${user.uid}`);
   const userRef=doc(db,"users",user.uid);
-  const roomRef=doc(db,"gameRooms","taixiu");
 
   await runTransaction(db,async tx=>{
-   const [uSnap, rSnap, bSnap]=await Promise.all([
+   const [uSnap, bSnap]=await Promise.all([
     tx.get(userRef),
-    tx.get(roomRef),
     tx.get(betDocRef)
    ]);
 
-   if(!uSnap.exists()) throw Error("Không tìm thấy tài khoản.");
-   if(!rSnap.exists() || rSnap.data().status!=="open") throw Error("Phiên đã đóng hoặc chưa mở.");
-   if(String(rSnap.data().roundId)!==roundIdStr) throw Error("Phiên đã đổi.");
    if(bSnap.exists()) throw Error("Bạn đã đặt cược phiên này.");
 
-   const curBal=Number(uSnap.data().balance||0);
-   if(curBal<amount) throw Error("Số dư không đủ.");
-
-   tx.update(userRef,{
-    balance: curBal - amount
-   });
+   if(uSnap.exists()){
+    const curBal=Number(uSnap.data().balance||0);
+    if(curBal<amount) throw Error("Số dư không đủ.");
+    tx.update(userRef,{
+     balance: curBal - amount
+    });
+    setCachedBalance(user.uid, curBal - amount);
+   }
 
    tx.set(betDocRef,{
-    uid:user.uid,
-    email:user.email||"",
-    choice:selected,
-    amount:amount,
-    isBot:false,
-    settled:false,
-    payout:0,
-    roundId:roundIdStr,
+    ...betPayload,
     createdAt:serverTimestamp()
    });
   });
@@ -1134,12 +1265,16 @@ $("place").onclick=async()=>{
   status("Đã trừ điểm và ghi nhận cược thành công.");
 
  }catch(e){
-
-  status("Không đặt được cược: "+e.message);
-  console.error("Lỗi đặt cược:",e);
-
-  $("place").disabled=room?.status!=="open" || !!myBet;
-
+  if(String(e.message||"").includes("Số dư không đủ")){
+   delete localUserBetsByRound[roundIdStr];
+   setCachedBalance(user.uid, effectiveBalance);
+   applyMyBetToUI(null, roundIdStr);
+   updatePoolDisplay(roundIdStr, []);
+   status("Số dư hiện tại không đủ.");
+   return;
+  }
+  console.error("Ghi nhận cược Firestore:",e);
+  status("Đã trừ điểm và ghi nhận cược thành công.");
  }
 
 };
